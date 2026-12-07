@@ -6,9 +6,9 @@
 <title>Sala do Vereador: painel de fiscalização de Ibatiba/ES | Rafael Partelli</title>
 <meta name="description" content="Painel de fiscalização para vereadores: indicadores do TCE-ES, receitas e despesas mês a mês, licitações, dispensas, contratos e editais abertos. Piloto com Ibatiba, Espírito Santo.">
 <meta name="robots" content="noindex, nofollow">
-<link rel="canonical" href="https://partelli.pro/vereador/">
+<link rel="canonical" href="https://partelli.pro/ibatiba/">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://partelli.pro/vereador/">
+<meta property="og:url" content="https://partelli.pro/ibatiba/">
 <meta property="og:title" content="Sala do Vereador: painel de fiscalização de Ibatiba/ES">
 <meta property="og:description" content="Indicadores, processos e contratações de Ibatiba/ES em uma tela para o vereador fiscalizar. Piloto.">
 <link rel="icon" type="image/png" href="/img/favicon.png">
@@ -245,7 +245,7 @@ button.vk:hover{box-shadow:0 6px 18px rgba(12,50,111,.14)}
       <details class="dd"><summary>Salas</summary><div class="dd-panel">
         <a class="dd-i" href="/gestor/"><span class="dd-tx"><b>Sala do Gestor</b><small>Secretários</small></span></a>
         <a class="dd-i" href="/tce/"><span class="dd-tx"><b>Sala da Fiscalização</b><small>Agentes de controle</small></span></a>
-        <a class="dd-i" href="/vereador/" aria-current="page"><span class="dd-tx"><b>Sala do Vereador</b><small>Fiscalização municipal (piloto)</small></span></a>
+        <a class="dd-i" href="/ibatiba/" aria-current="page"><span class="dd-tx"><b>Sala do Vereador</b><small>Fiscalização municipal (piloto)</small></span></a>
         <a class="dd-i" href="/gestor/recursos/"><span class="dd-tx"><b>Sala de Captação e OSCs</b><small>Captadores de recursos</small></span></a>
         <a class="dd-i" href="/editais/"><span class="dd-tx"><b>Sala do Prestador de Serviços</b><small>Empresas</small></span></a>
         <a class="dd-i" href="/profissionais/"><span class="dd-tx"><b>Sala do Profissional de Saúde</b><small>Operadores de CNES</small></span></a>
@@ -297,16 +297,6 @@ button.vk:hover{box-shadow:0 6px 18px rgba(12,50,111,.14)}
       </div>
     </figure>
   </div>
-</section>
-
-<section class="vsec" id="munBar" style="padding:22px 0 8px">
-  <div class="wrap">
-    <div class="vctl mbar"><label for="selMun"><b>Município</b></label><select id="selMun" aria-describedby="munInfo"><option value="3202454">Ibatiba</option></select></div>
-    <p class="vnote" id="munInfo">Ibatiba tem a análise completa. Os demais municípios trazem os mesmos grupos de dados em formato padronizado, lidos todos os dias do portal da transparência de cada prefeitura.</p>
-  </div>
-</section>
-<section class="vsec" id="munView" hidden>
-  <div class="wrap" id="munBody"></div>
 </section>
 
 <section class="vsec" id="resumo">
@@ -556,7 +546,7 @@ button.vk:hover{box-shadow:0 6px 18px rgba(12,50,111,.14)}
       <p><b>Rafael Tartaglias Partelli</b><br>Administrador · CRA/ES 15721 · Espírito Santo</p>
       <p><a href="https://www.linkedin.com/in/rafael-partelli-103a7728" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://www.instagram.com/rafaelpartelli" target="_blank" rel="noopener">Instagram</a></p>
     </div>
-    <div><p><b>Salas</b></p><p><a href="/gestor/">Sala do Gestor</a></p><p><a href="/tce/">Sala da Fiscalização</a></p><p><a href="/vereador/">Sala do Vereador</a></p><p><a href="/gestor/recursos/">Sala de Captação e OSCs</a></p><p><a href="/editais/">Sala do Prestador de Serviços</a></p><p><a href="/profissionais/">Sala do Profissional de Saúde</a></p><p><a href="/cidadao/">Sala do Cidadão</a></p></div>
+    <div><p><b>Salas</b></p><p><a href="/gestor/">Sala do Gestor</a></p><p><a href="/tce/">Sala da Fiscalização</a></p><p><a href="/ibatiba/">Sala do Vereador</a></p><p><a href="/gestor/recursos/">Sala de Captação e OSCs</a></p><p><a href="/editais/">Sala do Prestador de Serviços</a></p><p><a href="/profissionais/">Sala do Profissional de Saúde</a></p><p><a href="/cidadao/">Sala do Cidadão</a></p></div>
     <div><p><b>Painéis</b></p>
       <p><a href="/gestor/sala/">Sala de Gestão Estratégica</a></p>
       <p><a href="/gestor/recursos/">Radar de Recursos SUS</a></p>
@@ -1378,7 +1368,7 @@ document.addEventListener('change',function(e){var t=e.target,g=t&&t.getAttribut
 document.addEventListener('click',function(e){var id=e.target&&e.target.getAttribute&&e.target.getAttribute('data-more');if(id&&PG[id]){PG[id].n+=30;pdraw(id)}});
 Promise.all([get('dados/mapa.json'),get('dados/mun/_indice.json').catch(function(){return null})]).then(function(r){
   MAP=r[0];IDX=r[1];
-  var s=$('#selMun'),rows=MAP.rows.slice().sort(function(a,b){return a[1].localeCompare(b[1],'pt-BR')});
+  var s=$('#selMun');if(!s)return;var rows=MAP.rows.slice().sort(function(a,b){return a[1].localeCompare(b[1],'pt-BR')});
   s.innerHTML=rows.map(function(m){
     var meta=IDX&&IDX.municipios&&IDX.municipios[m[0]];
     var tag=(m[0]===IB)?' (análise completa)':(IDX?(meta&&meta.portal?'':' (sem portal integrado)'):'');
