@@ -352,7 +352,7 @@ button.vk:hover{box-shadow:0 6px 18px rgba(12,50,111,.14)}
 <section class="vsec" id="pessoal">
   <div class="wrap">
     <h2>Pessoal: folha e vínculos mês a mês</h2>
-    <p class="lead">Folha bruta e quantidade de vínculos por tipo, de janeiro a outubro de 2026 (novembro ainda não tem folha). Os valores são do portal e não coincidem com a despesa de pessoal da LRF, que o TCE-ES calcula com outros critérios. Nomes de servidores não são exibidos.</p>
+    <p class="lead" id="pesLead">Folha bruta e quantidade de vínculos por tipo, de janeiro até o último mês com folha no portal. Os valores são do portal e não coincidem com a despesa de pessoal da LRF, que o TCE-ES calcula com outros critérios. Nomes de servidores não são exibidos.</p>
     <div class="vcard">
       <div class="vctl"><label for="selVin">Vínculo (cargos e secretarias)</label><select id="selVin"><option value="T">Todos os vínculos</option><option value="E">Estatutários e estáveis</option><option value="C">Contratados</option><option value="M">Comissionados</option><option value="P">Eleitos e agentes políticos</option><option value="G">Estagiários</option><option value="O">Cedidos, pensionistas e inativos</option></select><label for="selPes">Barras mostram</label><select id="selPes"><option value="f">Valor da folha bruta</option><option value="n">Quantidade de vínculos</option></select></div>
       <div id="chPes" class="schart" role="img" aria-label="Folha e vínculos por mês e por tipo de vínculo"></div>
@@ -368,7 +368,7 @@ button.vk:hover{box-shadow:0 6px 18px rgba(12,50,111,.14)}
 <section class="vsec alt" id="evolucao">
   <div class="wrap">
     <h2>Receitas e despesas mês a mês</h2>
-    <p class="lead">Receita arrecadada comparada com a execução da despesa em cada competência de 2026. Novembro está parcial (dados até a data de consulta).</p>
+    <p class="lead">Receita arrecadada comparada com a execução da despesa em cada competência de 2026. O último mês pode estar parcial (dados até a data de consulta).</p>
     <div class="vcard">
       <h3>Evolução mensal</h3>
       <p class="cap" id="capMensal"></p>
@@ -409,7 +409,7 @@ button.vk:hover{box-shadow:0 6px 18px rgba(12,50,111,.14)}
       <div class="fp-at" id="elAt"></div>
       <h3 style="margin-top:16px">Por grupo de despesa</h3>
       <div class="vtw heat"><table class="ht" id="grTab"></table></div>
-      <p class="vnote">Fonte: portal de Ibatiba, liquidações 2026. Valores em R$ mil. *Novembro parcial, até a data de consulta.</p>
+      <p class="vnote">Fonte: portal de Ibatiba, liquidações 2026. Valores em R$ mil. *Mês parcial, até a data de consulta.</p>
     </div>
   </div>
 </section>
@@ -870,10 +870,10 @@ function renderGuia(){
   g.push({c:'warn',t:'Dependência de transferências',p:'Transferências correntes são '+PC(tr,1)+' da receita arrecadada e transferências de capital, '+PC(cap,1)+'. Receita de impostos próprios e contribuições soma '+PC((D.origem[1][1]+D.origem[4][1])/to*100,1)+'. A capacidade própria de investimento é limitada.',q:'Quais obras e compras de 2026 dependem de convênio, emenda ou transferência vinculada, e qual a contrapartida municipal?',a:'https://ibatiba-es.portaltp.com.br/consultas/receitas/execucaoReceitasAgrup.aspx',l:'Ver receitas no portal'});
   g.push({c:t.edu.pct-t.edu.min<2?'warn':'ok',t:'Educação: margem curta no mínimo constitucional',p:'Aplicação de '+PC(t.edu.pct)+' contra mínimo de 25% (margem de '+nf(t.edu.pct-t.edu.min,2)+' p.p.). O Fundeb aplicado em remuneração do magistério está em '+PC(t.edu.fundebMag)+' no acumulado, abaixo da referência de 70%. A apuração legal é anual, então o fechamento de dezembro decide.',q:'Qual o plano para fechar 2026 com 70% do Fundeb em remuneração e acima de 25% em educação? Há pagamentos de abono ou reajuste previstos?',a:'https://paineldecontrole.tcees.tc.br/municipio/2026/ibatiba/visaoGeral',l:'Ver no Painel do TCE-ES'});
   g.push({c:'ok',t:'Saúde: aplicação bem acima do mínimo',p:'Ibatiba aplica '+PC(t.saude.pct)+' em saúde, mais que o dobro do mínimo de 15% (posição '+rkp(2)+'ª entre os 78 municípios em percentual aplicado). A fiscalização útil aqui é de qualidade: o que compõe esse gasto e se chega ao atendimento.',q:'Quanto do gasto em saúde é serviço próprio, consórcio e credenciamento? Quais metas de acesso (consultas, exames, filas) acompanham o gasto?',a:'https://ibatiba-es.portaltp.com.br/consultas/compras/contratos.aspx',l:'Ver contratos no portal'});
-  g.push({c:'warn',t:'Dispensas de licitação',p:'Foram '+D.T.disp+' dispensas, somando '+MI(dispT)+' ('+PC(pctD,1)+' do que foi licitado mais dispensado). A maior é um contrato de programa com consórcio público, firmado pelo Fundo Municipal de Saúde em janeiro, por dispensa com base no art. 75, inciso XI.',q:'Pedir a lista de dispensas por objeto e fornecedor, para conferir o somatório por unidade gestora e objeto de mesma natureza (Lei 14.133/2021, art. 75, §1º), e os relatórios de execução do contrato de programa.',a:'https://ibatiba-es.portaltp.com.br/consultas/compras/dispensas.aspx',l:'Ver dispensas no portal'});
-  g.push({c:'warn',t:'Contratos rescindidos entre os maiores',p:'Entre os 50 maiores contratos, '+resc.length+' constam como rescindidos, somando '+MI(rescV)+'. O portal mostra, por exemplo, um contrato de portaria patrimonial rescindido em junho e um novo contrato do mesmo objeto em agosto, com valor maior.',q:'Qual o motivo de cada rescisão, houve penalidade ao contratado e como foi garantida a continuidade do serviço? Pedir o processo de rescisão e a nova pesquisa de preços.',a:'https://ibatiba-es.portaltp.com.br/consultas/compras/contratos.aspx',l:'Ver contratos no portal'});
+  g.push({c:'warn',t:'Dispensas de licitação',p:'Foram '+D.T.disp+' dispensas, somando '+MI(dispT)+' ('+PC(pctD,1)+' do que foi licitado mais dispensado). '+(function(){var m=D.disp.slice().sort(function(a,b){return b[7]-a[7]})[0];return m?'A maior é "'+esc(ac(String(m[3]).toLowerCase()).slice(0,90))+'", de '+MI(m[7])+' ('+(m[1]==='FMS'?'Fundo Municipal de Saúde':'Prefeitura')+(m[4]?', base legal: '+esc(m[4]):'')+').':''})(),q:'Pedir a lista de dispensas por objeto e fornecedor, para conferir o somatório por unidade gestora e objeto de mesma natureza (Lei 14.133/2021, art. 75, §1º), e os relatórios de execução das dispensas de maior valor.',a:'https://ibatiba-es.portaltp.com.br/consultas/compras/dispensas.aspx',l:'Ver dispensas no portal'});
+  g.push({c:'warn',t:'Contratos rescindidos entre os maiores',p:'Entre os 50 maiores contratos, '+resc.length+' constam como rescindidos, somando '+MI(rescV)+'. Verifique se houve novo contrato para o mesmo objeto depois da rescisão e se o valor mudou.',q:'Qual o motivo de cada rescisão, houve penalidade ao contratado e como foi garantida a continuidade do serviço? Pedir o processo de rescisão e a nova pesquisa de preços.',a:'https://ibatiba-es.portaltp.com.br/consultas/compras/contratos.aspx',l:'Ver contratos no portal'});
   g.push({c:'bad',t:'Licitações sem resultado registrado',p:sem+' licitações constam em andamento sem homologação e sem valor. Entre elas há serviços contínuos (limpeza pública, vigilância) que reaparecem em mais de um processo no ano.',q:'Os processos foram desertos, fracassados, revogados ou ainda correm? Qual contrato cobre hoje esses serviços e com que base legal?',a:'https://ibatiba-es.portaltp.com.br/consultas/compras/licitacoes.aspx',l:'Ver licitações no portal'});
-  g.push({c:'warn',t:'Obras de engenharia em curso',p:'Há concorrências eletrônicas abertas para reforma e ampliação de escolas, e um contrato de reforma da Casa Lar assinado em novembro. Obras exigem acompanhamento de cronograma e medição.',q:'Qual a fonte de recurso de cada obra (própria, convênio ou financiamento), o cronograma físico-financeiro e quem fiscaliza a execução?',a:'https://ibatiba-es.portaltp.com.br/consultas/despesas/obras.aspx',l:'Ver obras no portal'});
+  g.push({c:'warn',t:'Obras de engenharia em curso',p:(function(){var rx=/REFORMA|CONSTRU|AMPLIA|OBRA|ENGENHARIA|PAVIMENTA/i;var la=D.lic.filter(function(r){return r[7]==='A'&&rx.test(r[4])}).length,cv=D.ctr.filter(function(r){return r[5]!=='R'&&rx.test(r[4])}).length;return 'Há '+la+' licitações em andamento e '+cv+' entre os maiores contratos de 2026 com objeto de reforma, construção, ampliação ou obra. Obras exigem acompanhamento de cronograma e medição.'})(),q:'Qual a fonte de recurso de cada obra (própria, convênio ou financiamento), o cronograma físico-financeiro e quem fiscaliza a execução?',a:'https://ibatiba-es.portaltp.com.br/consultas/despesas/obras.aspx',l:'Ver obras no portal'});
   $('#guiaList').innerHTML=g.map(function(x){return '<article class="'+x.c+'"><h3>'+esc(x.t)+'</h3><p>'+x.p+'</p><p class="q"><b>Pergunta ao Executivo:</b> '+esc(x.q)+'</p><a href="'+esc(x.a)+'" target="_blank" rel="noopener">'+esc(x.l)+'</a></article>'}).join('');
 }
 
@@ -927,7 +927,9 @@ function drawPanel(scroll){
 
 
 /* ---------- Novas telas: cards com análise, pessoal, elementos, painel estratégico, modalidades ---------- */
-var P=null, KSEL='', PSEL='';
+var P=null, KSEL='', PSEL='', PM=10, PU=11;
+function corta0(t,n){return t.length>n?t.slice(0,n-1)+'…':t}
+function mpf(){return (MESL[PM]||'').toLowerCase()}
 var COR={E:'#1351B4',C:'#C2410C',M:'#168821',P:'#7A3E9D',G:'#0E7C86',O:'#6B7280'};
 var VL={E:'Estatutários e estáveis',C:'Contratados',M:'Comissionados',P:'Eleitos e agentes políticos',G:'Estagiários',O:'Cedidos, pensionistas e inativos'};
 var VK=['E','C','M','P','G','O'];
@@ -944,6 +946,7 @@ function tl(t,rows,total,fmt,unit){
 function ph(titulo,sub,kp,at,grid,nota){
   var h='<div class="fp-head"><div><h3>'+esc(titulo)+'</h3><p>'+sub+'</p></div></div>';
   if(kp&&kp.length)h+='<div class="fp-k">'+kp.map(function(k){return '<div><b>'+k[0]+'</b>'+esc(k[1])+'</div>'}).join('')+'</div>';
+  if(at)at=at.filter(Boolean);
   if(at&&at.length)h+='<div class="fp-at"><b>Pontos de atenção</b><ul>'+at.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>';
   h+='<div class="fp-g">'+grid+'</div>';
   if(nota)h+='<p class="vnote">'+nota+'</p>';
@@ -974,10 +977,10 @@ function kdet(k){
   }
   if(k==='pes'){
     var pe=t.pessoalExec, pc=t.pessoalCons;
-    return ph('Pessoal: folha e vínculos','Limite da LRF para o Executivo e composição da folha de outubro.',
-     [[PC(pe.pct),'Executivo (limite 54%)'],[PC(pc.pct),'consolidado (limite 60%)'],[money(pe.valor),'despesa de pessoal, 12 meses'],[money(P?sum(Object.keys(P.pessoal.mes[10]).map(function(x){return P.pessoal.mes[10][x]}),1):0),'folha bruta de outubro'],[(P?sum(Object.keys(P.pessoal.mes[10]).map(function(x){return P.pessoal.mes[10][x]}),0):0)+'','vínculos com pagamento em outubro']],
+    return ph('Pessoal: folha e vínculos','Limite da LRF para o Executivo e composição da folha de '+mpf()+'.',
+     [[PC(pe.pct),'Executivo (limite 54%)'],[PC(pc.pct),'consolidado (limite 60%)'],[money(pe.valor),'despesa de pessoal, 12 meses'],[money(P?sum(Object.keys(P.pessoal.mes[PM]).map(function(x){return P.pessoal.mes[PM][x]}),1):0),'folha bruta de '+mpf()],[(P?sum(Object.keys(P.pessoal.mes[PM]).map(function(x){return P.pessoal.mes[PM][x]}),0):0)+'','vínculos com pagamento em '+mpf()]],
      ['Alerta da LRF a partir de '+PC(pe.alerta,1)+' e limite prudencial em '+PC(pe.prud,1)+'. Ibatiba está '+nf(pe.alerta-pe.pct,1)+' p.p. abaixo do alerta.','A folha por vínculo, mês a mês, está na seção Pessoal.'],
-     tl('Dez maiores cargos por folha (outubro)',P&&PF(P.pessoal.topFolha),P&&sum(Object.keys(P.pessoal.mes[10]).map(function(x){return P.pessoal.mes[10][x]}),1),money,'vínculos')+tl('Todas as secretarias por folha (outubro)',P&&P.pessoal.secAll.map(function(r){return [r[0],r[2],r[1]]}),null,money,'vínculos')+qb('Pergunte ao Executivo','Qual a proporção de contratados temporários sobre o quadro? Há concurso previsto para substituir designações temporárias? Meta proposta, não resultado: reduzir em 10% as designações temporárias em dois anos com concurso público.'),
+     tl('Dez maiores cargos por folha ('+mpf()+')',P&&PF(P.pessoal.topFolha),P&&sum(Object.keys(P.pessoal.mes[PM]).map(function(x){return P.pessoal.mes[PM][x]}),1),money,'vínculos')+tl('Todas as secretarias por folha ('+mpf()+')',P&&P.pessoal.secAll.map(function(r){return [r[0],r[2],r[1]]}),null,money,'vínculos')+qb('Pergunte ao Executivo','Qual a proporção de contratados temporários sobre o quadro? Há concurso previsto para substituir designações temporárias? Meta proposta, não resultado: reduzir em 10% as designações temporárias em dois anos com concurso público.'),
      'Fonte: Painel de Controle do TCE-ES (limites) e portal de Ibatiba (servidores). Nomes de servidores não são exibidos.');
   }
   if(k==='sau'||k==='edu'){
@@ -999,9 +1002,9 @@ function kdet(k){
     var cob=rx.recArrec/rx.despLiq*100;
     return ph('Liquidez: a receita cobre a despesa?','Cobertura da despesa liquidada pela receita arrecadada e saldo mês a mês. Indicador da plataforma, não substitui a disponibilidade de caixa do RGF.',
      [[PC(cob,1),'receita / despesa liquidada'],[money(rx.recArrec-rx.despLiq),'saldo de execução (TCE)'],[PC(tp/tl_*100,1),'do liquidado já pago (portal)'],[money(tl_-tp),'liquidado menos pago']],
-     ['A receita arrecadada cobre a despesa liquidada em '+PC(cob,1)+'. O saldo mensal depende de repasses: veja os meses em que a despesa paga superou a receita.','Na folha lida em 23/11, outubro foi cerca do dobro dos meses anteriores e novembro ainda não tinha folha liquidada. Se outubro antecipou novembro, o saldo de outubro está subestimado e o de novembro superestimado.','O pago inclui pagamentos de restos a pagar de anos anteriores, por isso não é comparável um a um com o liquidado do ano.'],
+     ['A receita arrecadada cobre a despesa liquidada em '+PC(cob,1)+'. O saldo mensal depende de repasses: veja os meses em que a despesa paga superou a receita.',(function(){var v=P&&P.elem.rows[0]?P.elem.rows[0][2]:null;if(!v)return '';var pk=0;v.forEach(function(x,i){if(x>v[pk])pk=i});var o=0,c=0;v.forEach(function(x,i){if(i!==pk&&i>=2&&x>0){o+=x;c++}});return c&&v[pk]/(o/c)>=1.5?'No portal, o maior elemento de despesa ('+esc(sc(P.elem.rows[0][0]).toLowerCase())+') teve pico em '+MESL[pk+1].toLowerCase()+', cerca de '+nf(v[pk]/(o/c),1)+' vez a média dos outros meses. Se o pico antecipou a competência seguinte, o saldo do mês do pico está subestimado e o do mês seguinte superestimado.':''})(),'O pago inclui pagamentos de restos a pagar de anos anteriores, por isso não é comparável um a um com o liquidado do ano.'],
      '<section style="grid-column:1/-1"><h4>Saldo mensal: receita menos despesa paga</h4><div class="vtw"><table class="vt" id="liqTab"><thead><tr><th>Mês</th><th class="r">Receita</th><th class="r">Despesa paga</th><th class="r">Saldo do mês</th><th class="r">Saldo acumulado</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'+qb('Pergunte ao Executivo','Qual a disponibilidade de caixa por fonte de recurso e o valor de restos a pagar inscritos? Há atraso com fornecedores ou com a folha? Meta proposta, não resultado: manter cobertura de receita sobre despesa liquidada acima de 105% até dezembro.'),
-     'Fonte: Painel de Controle do TCE-ES (receita e despesa liquidada até outubro) e portal de Ibatiba (mensal, novembro parcial).');
+     'Fonte: Painel de Controle do TCE-ES (receita e despesa liquidada até outubro) e portal de Ibatiba (mensal; o último mês pode estar parcial).');
   }
   return '';
 }
@@ -1034,28 +1037,30 @@ function renderCards(){
 /* --- Pessoal --- */
 function renderPessoal(){
   var mode=$('#selPes').value, M=P.pessoal.mes, idx=mode==='f'?1:0, mx=0, m, h='';
-  for(m=1;m<=10;m++){var s=0;VK.forEach(function(k){s+=M[m][k][idx]});if(s>mx)mx=s}
-  for(m=1;m<=10;m++){
-    var n=0,f=0;VK.forEach(function(k){n+=M[m][k][0];f+=M[m][k][1]});
+  for(m=1;m<=PM;m++){if(!M[m])continue;var s=0;VK.forEach(function(k){s+=M[m][k][idx]});if(s>mx)mx=s}
+  for(m=1;m<=PM;m++){
+    if(!M[m])continue;var n=0,f=0;VK.forEach(function(k){n+=M[m][k][0];f+=M[m][k][1]});
     var seg=VK.map(function(k){var v=M[m][k][idx];return v?'<i style="width:'+(v/mx*100)+'%;background:'+COR[k]+'" title="'+esc(VL[k])+': '+(mode==='f'?BRL(v):v+' vínculos')+'"></i>':''}).join('');
     h+='<div class="sb"><span>'+MESL[m]+'</span><span class="t" aria-hidden="true">'+seg+'</span><span class="n">'+(mode==='f'?'<b>'+money(f)+'</b> · '+n+' vínculos':'<b>'+n+' vínculos</b> · '+money(f))+'</span></div>';
   }
   $('#chPes').innerHTML=h;
   $('#legPes').innerHTML=VK.map(function(k){return '<span><i style="background:'+COR[k]+'"></i>'+esc(VL[k])+'</span>'}).join('');
-  /* tabela de outubro */
-  var o=M[10],tn=0,tf=0;VK.forEach(function(k){tn+=o[k][0];tf+=o[k][1]});
+  /* tabela do último mês com folha */
+  var o=M[PM],tn=0,tf=0;VK.forEach(function(k){tn+=o[k][0];tf+=o[k][1]});
   var rows=VK.map(function(k){return '<tr><td data-l="Vínculo"><i class="dot" style="background:'+COR[k]+'"></i>'+esc(VL[k])+'</td><td class="r" data-l="Vínculos">'+o[k][0]+'</td><td class="r" data-l="% dos vínculos">'+PC(o[k][0]/tn*100,1)+'</td><td class="r" data-l="Folha bruta">'+BRL(o[k][1])+'</td><td class="r" data-l="% da folha">'+PC(o[k][1]/tf*100,1)+'</td><td class="r" data-l="Média por vínculo">'+BRL(o[k][1]/o[k][0])+'</td></tr>'}).join('');
   rows+='<tr><td><b>Total</b></td><td class="r"><b>'+tn+'</b></td><td class="r">100%</td><td class="r"><b>'+BRL(tf)+'</b></td><td class="r">100%</td><td class="r">'+BRL(tf/tn)+'</td></tr>';
-  $('#pesTab thead').innerHTML='<tr><th>Vínculo (outubro)</th><th class="r">Vínculos</th><th class="r">% dos vínculos</th><th class="r">Folha bruta</th><th class="r">% da folha</th><th class="r">Média por vínculo</th></tr>';
+  $('#pesTab thead').innerHTML='<tr><th>Vínculo ('+mpf()+')</th><th class="r">Vínculos</th><th class="r">% dos vínculos</th><th class="r">Folha bruta</th><th class="r">% da folha</th><th class="r">Média por vínculo</th></tr>';
   $('#pesTab tbody').innerHTML=rows;
-  var med=0;for(m=3;m<=9;m++){VK.forEach(function(k){med+=M[m][k][1]})}med=med/7;
+  var med=0,nmed=0;for(m=3;m<PM;m++){if(!M[m])continue;VK.forEach(function(k){med+=M[m][k][1]});nmed++}med=nmed?med/nmed:0;
   var vs=$('#selVin').value||'T', CG=P.pessoal.cargos[vs], vn=vs==='T'?'todos os vínculos':VL[vs].toLowerCase(), VS={E:'estatutário',C:'contratado',M:'comissionado',P:'eleito/político',G:'estagiário',O:'cedido/inativo'};
   function cg(rows,q){return rows.map(function(r){var n=r[0]+(vs==='T'&&r[3]?' ['+VS[r[3]]+']':'');return q?[n,r[1],null]:[n,r[2],r[1]]})}
   var secs=P.pessoal.secAll.map(function(r){var x=vs==='T'?[r[1],r[2]]:(r[3][vs]||[0,0]);return [r[0],x[1],x[0]]}).filter(function(r){return r[2]>0}).sort(function(a,b){return b[1]-a[1]});
   var tv=vs==='T'?tf:o[vs][1];
-  $('#pesGrid').innerHTML=tl('Dez maiores cargos por folha: '+vn+' (outubro)',cg(CG.F,false),tv,money,'vínculos')+tl('Dez maiores cargos por quantidade: '+vn+' (outubro)',cg(CG.Q,true),null,function(v){return v+' vínculos'})+tl2('Todas as secretarias: folha de '+vn+' (outubro)',secs,tv,money,'vínculos')+(CG.nc?'<p class="vnote" style="grid-column:1/-1">'+(vs==='T'?'Cargos de vínculos diferentes aparecem separados, com o vínculo entre colchetes.':'Há '+CG.nc+' cargos distintos neste vínculo; a lista mostra os dez maiores.')+'</p>':'');
+  $('#pesGrid').innerHTML=tl('Dez maiores cargos por folha: '+vn+' ('+mpf()+')',cg(CG.F,false),tv,money,'vínculos')+tl('Dez maiores cargos por quantidade: '+vn+' ('+mpf()+')',cg(CG.Q,true),null,function(v){return v+' vínculos'})+tl2('Todas as secretarias: folha de '+vn+' ('+mpf()+')',secs,tv,money,'vínculos')+(CG.nc?'<p class="vnote" style="grid-column:1/-1">'+(vs==='T'?'Cargos de vínculos diferentes aparecem separados, com o vínculo entre colchetes.':'Há '+CG.nc+' cargos distintos neste vínculo; a lista mostra os dez maiores.')+'</p>':'');
   var ct=o.C[0], es=o.E[0];
-  $('#pesAt').innerHTML='<b>Pontos de atenção</b><ul><li>Em outubro há <b>'+ct+' contratados</b> contra <b>'+es+' estatutários e estáveis</b>: os contratados são '+PC(ct/tn*100,1)+' dos vínculos e '+PC(o.C[1]/tf*100,1)+' da folha bruta do mês. A educação concentra a maior parte dos vínculos.</li><li>A folha bruta de outubro ('+money(tf)+') é '+nf(tf/med,1)+' vez a média de março a setembro ('+money(med)+'). Confirme com o Executivo se outubro reúne pagamentos extraordinários ou antecipou a competência de novembro.</li><li>Janeiro tem '+(function(){var a=0;VK.forEach(function(k){a+=M[1][k][0]});return a})()+' registros contra '+(function(){var a=0;VK.forEach(function(k){a+=M[2][k][0]});return a})()+' em fevereiro, com '+M[1].C[0]+' contratados em janeiro e '+M[2].C[0]+' em fevereiro: confirme se todos os contratos temporários estão lançados no portal desde janeiro.</li></ul>';
+  var ja=0,jb=0;VK.forEach(function(k){ja+=M[1]?M[1][k][0]:0;jb+=M[2]?M[2][k][0]:0});
+  var alta=med&&tf/med>=1.5;
+  $('#pesAt').innerHTML='<b>Pontos de atenção</b><ul><li>Em '+mpf()+' há <b>'+ct+' contratados</b> contra <b>'+es+' estatutários e estáveis</b>: os contratados são '+PC(ct/tn*100,1)+' dos vínculos e '+PC(o.C[1]/tf*100,1)+' da folha bruta do mês.</li>'+(med?'<li>A folha bruta de '+mpf()+' ('+money(tf)+') é '+nf(tf/med,1)+' vez a média dos meses de março em diante ('+money(med)+').'+(alta?' Confirme com o Executivo se o mês reúne pagamentos extraordinários ou antecipou a competência seguinte.':'')+'</li>':'')+(M[1]&&M[2]&&ja!==jb?'<li>Janeiro tem '+ja+' registros contra '+jb+' em fevereiro, com '+M[1].C[0]+' contratados em janeiro e '+M[2].C[0]+' em fevereiro: confirme se todos os contratos temporários estão lançados no portal desde janeiro.</li>':'')+'</ul>';
 }
 
 /* --- Elementos de despesa mês a mês --- */
@@ -1069,17 +1074,20 @@ function renderElem(){
     return '<tr'+(cls?' class="'+cls+'"':'')+'><th scope="row">'+esc(sc(r[0]))+'</th>'+r[2].map(function(v){var a=v>0?Math.min(.45,v/mx*.45):0;return '<td style="background:rgba(19,81,180,'+a.toFixed(2)+')">'+kv(v)+'</td>'}).join('')+'<td class="tt">'+kv(r[1])+'</td><td class="tt">'+PC(r[1]/tot*100,1)+'</td></tr>';
   }
   rows.slice(0,lim).forEach(function(r){h+=line(r)});
-  if(!ELALL){var rest=rows.slice(10), rv=[];for(var i=0;i<11;i++)rv.push(sum(rest.map(function(r){return [r[2][i]]}),0));h+=line(['Demais '+rest.length+' elementos',sum(rest,1),rv],'dm')}
+  if(!ELALL){var rest=rows.slice(10), rv=[];for(var i=0;i<E.totMes.length;i++)rv.push(sum(rest.map(function(r){return [r[2][i]]}),0));h+=line(['Demais '+rest.length+' elementos',sum(rest,1),rv],'dm')}
   h+='<tr class="tot"><th scope="row">Total liquidado</th>'+E.totMes.map(function(v){return '<td>'+kv(v)+'</td>'}).join('')+'<td class="tt">'+kv(tot)+'</td><td class="tt">100%</td></tr>';
-  var hd='<tr><th scope="col">Elemento de despesa (R$ mil)</th>'+['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov'].map(function(m){return '<th scope="col">'+m+(m==='Nov'?'*':'')+'</th>'}).join('')+'<th scope="col">Total</th><th scope="col">%</th></tr>';
+  var hd='<tr><th scope="col">Elemento de despesa (R$ mil)</th>'+E.totMes.map(function(v,i){return '<th scope="col">'+MES[i+1]+(i===E.totMes.length-1&&parcialMes(i+1)?'*':'')+'</th>'}).join('')+'<th scope="col">Total</th><th scope="col">%</th></tr>';
   $('#elTab').innerHTML='<thead>'+hd+'</thead><tbody>'+h+'</tbody>';
   $('#elTab').setAttribute('aria-label','Valores liquidados em R$ mil');$('#elBtn').textContent=ELALL?'Mostrar só os dez maiores':'Mostrar todos os '+rows.length+' elementos';
   /* grupos */
   var G=E.grupos, gn={pes:'Pessoal e encargos sociais',cor:'Custeio (outras despesas correntes)',inv:'Investimentos',amo:'Amortização da dívida'}, gh='';
   ['pes','cor','inv','amo'].forEach(function(k){var t=sum(G[k].map(function(x){return [x]}),0);gh+='<tr><th scope="row">'+gn[k]+'</th>'+G[k].map(function(v){return '<td>'+kv(v)+'</td>'}).join('')+'<td class="tt">'+kv(t)+'</td><td class="tt">'+PC(t/tot*100,1)+'</td></tr>'});
   $('#grTab').innerHTML='<thead>'+hd.replace('Elemento de despesa','Grupo de despesa')+'</thead><tbody>'+gh+'</tbody>';
-  var vs=rows[0][2], md=0;for(var j=2;j<=8;j++)md+=vs[j];md=md/7;
-  $('#elAt').innerHTML='<b>Pontos de atenção</b><ul><li>Em outubro, <b>'+esc(sc(rows[0][0]).toLowerCase())+'</b> somou '+money(vs[9]*1000/1000)+', cerca de '+nf(vs[9]/md,1)+' vez a média de março a setembro ('+money(md)+'), e novembro ainda não registra folha. Confirme se outubro antecipou a competência de novembro.</li><li>O segundo maior elemento, <b>outros serviços de terceiros, pessoa jurídica</b>, soma '+money(rows[1][1])+' ('+PC(rows[1][1]/tot*100,1)+' do liquidado) e é onde se concentram os contratos de terceirização. Vale pedir a relação por contrato.</li><li>Os dez maiores elementos reúnem '+PC(sum(rows.slice(0,10),1)/tot*100,1)+' do total liquidado.</li></ul>';
+  var vs=rows[0][2], md=0;
+  var ul=vs.length-1, pk=0;vs.forEach(function(v,i){if(v>vs[pk])pk=i});
+  md=0;var cm=0;vs.forEach(function(v,i){if(i!==pk&&i>=2&&!(i===ul&&parcialMes(i+1))){md+=v;cm++}});md=cm?md/cm:0;
+  var r1=rows[1]?esc(sc(rows[1][0]).toLowerCase()):'';
+  $('#elAt').innerHTML='<b>Pontos de atenção</b><ul><li>O maior elemento, <b>'+esc(sc(rows[0][0]).toLowerCase())+'</b>, teve seu pico em '+MESL[pk+1].toLowerCase()+' ('+money(vs[pk])+')'+(md?', cerca de '+nf(vs[pk]/md,1)+' vez a média dos demais meses completos de março em diante ('+money(md)+')':'')+'.'+(vs[ul]===0?' O último mês ainda não registra lançamento neste elemento: confirme se o pico antecipou a competência seguinte.':'')+'</li>'+(rows[1]?'<li>O segundo maior elemento, <b>'+r1+'</b>, soma '+money(rows[1][1])+' ('+PC(rows[1][1]/tot*100,1)+' do liquidado)'+(/TERCEIROS/i.test(rows[1][0])?' e é onde se concentram os contratos de terceirização. Vale pedir a relação por contrato.':'.')+'</li>':'')+'<li>Os dez maiores elementos reúnem '+PC(sum(rows.slice(0,10),1)/tot*100,1)+' do total liquidado.</li></ul>';
 }
 
 /* --- Painel estratégico --- */
@@ -1088,7 +1096,7 @@ function ptiles(){
   var ind=[t.saude.pct<15,t.edu.pct<25,t.pessoalExec.pct>=t.pessoalExec.alerta,t.despReceita.apurado>=t.despReceita.alerta].filter(Boolean).length;
   return [
    {k:'sub',t:'Subvenções sociais',b:money(P.sub.tot),s:P.sub.n+' pagamentos a '+P.sub.top.length+' entidades'},
-   {k:'ges',t:'Contratos de gestão',b:money(P.cus.fav[0][1]),s:'maior favorecido, entidade de gestão'},
+   {k:'ges',t:'Maior favorecido do custeio',b:money(P.cus.fav[0][1]),s:esc(corta0(sc(P.cus.fav[0][0]),34))},
    {k:'ata',t:'Adesão de ata',b:'4 em 2026',s:'R$ 1,03 mi em adesões declaradas'},
    {k:'cus',t:'Custeio',b:money(P.cus.tot),s:PC(P.cus.tot/tot*100,1)+' do liquidado'},
    {k:'inv',t:'Investimento',b:money(P.inv.tot),s:PC(P.inv.tot/tot*100,1)+' do liquidado'},
@@ -1099,19 +1107,20 @@ function ptiles(){
    {k:'ind',t:'Indicadores',b:ind+' de 4 em alerta',s:'saúde, educação, pessoal e despesa'}];
 }
 function monthList(t,mes,total){
-  var rows=[];for(var m=1;m<=11;m++)if(mes[m])rows.push([MESL[m]+(m===11?' (parcial)':''),mes[m]]);
+  var rows=[];for(var m=1;m<=PU;m++)if(mes[m])rows.push([MESL[m]+(m===PU&&parcialMes(m)?' (parcial)':''),mes[m]]);
   return rows.length?tl(t,rows.sort(function(a,b){return b[1]-a[1]}),total):'';
 }
 function pdet(k){
   var tot=sum(D.mensal,3), links=function(a){return a.map(function(x){return '<a href="'+x[0]+'" target="_blank" rel="noopener">'+esc(x[1])+'</a>'}).join(' · ')};
   if(k==='sub')return ph('Subvenções sociais','Pagamentos a entidades privadas sem fins lucrativos (elemento outras subvenções).',[[money(P.sub.tot),'pago em 2026'],[PC(P.sub.tot/tot*100,2),'do liquidado'],[P.sub.n+'','pagamentos'],[P.sub.top.length+'','entidades']],
     [esc(P.sub.top[0][0])+' recebeu '+PC(P.sub.top[0][1]/P.sub.tot*100,1)+' do total. Cada entidade deve ter plano de trabalho, prestação de contas e, se for parceria, termo de fomento ou colaboração (Lei 13.019/2014).'],
-    tl('Entidades beneficiadas',P.sub.top,P.sub.tot,money,'pagamentos')+monthList('Valor pago por mês',P.sub.mes,P.sub.tot)+qb('Pergunte ao Executivo','Qual o instrumento de cada entidade, o plano de trabalho e a última prestação de contas aprovada? Os valores de março (R$ 440 mil) e outubro (R$ 225 mil) têm explicação em parcelas extras? Meta proposta, não resultado: 100% das entidades com prestação de contas publicada.'),
+    tl('Entidades beneficiadas',P.sub.top,P.sub.tot,money,'pagamentos')+monthList('Valor pago por mês',P.sub.mes,P.sub.tot)+qb('Pergunte ao Executivo','Qual o instrumento de cada entidade, o plano de trabalho e a última prestação de contas aprovada? Os valores de '+(function(){var a=Object.keys(P.sub.mes).sort(function(x,y){return P.sub.mes[y]-P.sub.mes[x]}).slice(0,2);return a.map(function(m){return MESL[m].toLowerCase()+' ('+money(P.sub.mes[m])+')'}).join(' e ')})()+', os maiores do ano, têm explicação em parcelas extras? Meta proposta, não resultado: 100% das entidades com prestação de contas publicada.'),
     'Fonte: portal de Ibatiba, despesas com subvenções 2026. Base: Lei 4.320/1964, arts. 16 e 17.');
-  if(k==='ges')return ph('Contratos de gestão e entes gestores','O portal não rotula contratos de gestão. Esta tela mostra os maiores pagamentos a entidades de gestão e consórcios.',[[money(P.cus.fav[0][1]),'pago à entidade de gestão'],[PC(P.cus.fav[0][1]/tot*100,1)+'','do total liquidado'],[money(P.gestao.cim[0]),'pago ao CIM Pedra Azul'],[money(P.gestao.progr[0]),'contrato de programa (consórcio)']],
-    ['A entidade de gestão em saúde e educação é o maior favorecido da despesa ('+money(P.cus.fav[0][1])+' em '+P.gestao.ing[1]+' liquidações). Ela não aparece entre os contratos de 2026 carregados neste painel, então o amparo pode vir de instrumento anterior: peça o instrumento ao Executivo.','Contrato de programa com consórcio público de saúde: '+money(P.gestao.progr[0])+' por dispensa (contrato '+P.gestao.progr[1]+'), mais rateio de '+money(P.gestao.rateio[0])+'.'],
-    tl('Maiores pagamentos a entes e entidades de gestão',[[P.cus.fav[0][0],P.cus.fav[0][1],P.cus.fav[0][2]],[P.cus.fav[3][0],P.cus.fav[3][1],P.cus.fav[3][2]]],tot,money,'liquidações')+qb('Pergunte ao Executivo','Qual instrumento ampara os pagamentos à entidade de gestão (contrato de gestão, termo de colaboração ou contrato)? Houve chamamento ou seleção pública? Onde estão publicados o contrato, o plano de trabalho e os relatórios de execução? Meta proposta, não resultado: publicar contrato e relatórios trimestrais de 100% dos entes gestores.'),
-    'Fonte: portal de Ibatiba (liquidações e contratos 2026). A classificação como entidade de gestão vem do nome do favorecido; confirme o enquadramento jurídico no processo.');
+  if(k==='ges'){var F=P.cus.fav, f=function(i){return F[i]?esc(corta0(sc(F[i][0]),40)):''};
+    return ph('Maiores favorecidos do custeio','O portal não rotula contratos de gestão. Esta tela mostra os maiores pagamentos do custeio (outras despesas correntes) a fornecedores e entidades.',[[money(F[0][1]),'pago ao maior favorecido'],[PC(F[0][1]/tot*100,1)+'','do total liquidado'],[money(F[1][1]),'segundo maior favorecido'],[money(F[2][1]),'terceiro maior favorecido']],
+    ['O maior favorecido do custeio é '+f(0)+', com '+money(F[0][1])+' em '+F[0][2]+' liquidações. Se for entidade de gestão ou consórcio, confirme o instrumento que ampara os pagamentos (contrato de gestão, termo de colaboração, rateio ou contrato).','Os três maiores favorecidos somam '+money(F[0][1]+F[1][1]+F[2][1])+', '+PC((F[0][1]+F[1][1]+F[2][1])/P.cus.tot*100,1)+' do custeio.'],
+    tl('Maiores favorecidos do custeio',F.slice(0,5),tot,money,'liquidações')+qb('Pergunte ao Executivo','Qual instrumento ampara os pagamentos aos maiores favorecidos do custeio? Houve chamamento ou seleção pública? Onde estão publicados o contrato, o plano de trabalho e os relatórios de execução? Meta proposta, não resultado: publicar contrato e relatórios trimestrais de 100% dos maiores favorecidos.'),
+    'Fonte: portal de Ibatiba (liquidações 2026). A classificação como entidade de gestão depende do nome do favorecido; confirme o enquadramento jurídico no processo.');}
   if(k==='ata'){
     var ad=(typeof AT!=='undefined'&&AT)?AT.adesoes.filter(function(a){return ctrStatus(a[1])!=='R'}):[], tt=sum(ad.map(function(a){return [a[4]]}),0);
     return ph('Adesão de ata (caronas)','Contratos que o município declarou como adesão a ata de registro de preços de outro órgão.',[[ad.length+'','adesões declaradas'],[ad.length?BRL(tt):'-','valor total'],[AT?AT.T.atas+'':'-','atas assinadas no ano']],
@@ -1119,7 +1128,7 @@ function pdet(k){
      (ad.length?tl('Adesões declaradas, por valor',ad.map(function(a){return [a[3]+' ('+a[5]+')',a[4]]}),tt):'<section style="grid-column:1/-1"><p class="vnote">Dados de atas carregando.</p></section>')+qb('Aprofundar','A seção Atas e adesões, mais abaixo, traz concentração por fornecedor, atas por processo e os pontos de fiscalização. <a href="#atas">Ir para Atas e adesões</a>.'),
      'Fonte: lista Íntegra das Atas de Adesão do portal de Ibatiba.');
   }
-  if(k==='cus')return ph('Custeio','Outras despesas correntes liquidadas em 2026: serviços, material, benefícios e contribuições.',[[money(P.cus.tot),'liquidado'],[PC(P.cus.tot/tot*100,1),'do liquidado total'],[money(P.cus.tot/11),'média mensal (11 meses)']],
+  if(k==='cus')return ph('Custeio','Outras despesas correntes liquidadas em 2026: serviços, material, benefícios e contribuições.',[[money(P.cus.tot),'liquidado'],[PC(P.cus.tot/tot*100,1),'do liquidado total'],[money(P.cus.tot/PU),'média mensal ('+PU+' meses)']],
     [esc(ac(P.cus.elem[0][0]))+' é o maior elemento: '+money(P.cus.elem[0][1])+' ('+PC(P.cus.elem[0][1]/P.cus.tot*100,1)+' do custeio).',esc(ac(P.cus.elem[1][0]))+' soma '+money(P.cus.elem[1][1])+', o segundo maior.'],
     tl('Dez maiores elementos',P.cus.elem,P.cus.tot,money,'liquidações')+tl('Dez maiores favorecidos',P.cus.fav,P.cus.tot,money,'liquidações')+monthList('Custeio por mês',P.inv?mapIdx(P.elem.grupos.cor):{},P.cus.tot)+qb('Pergunte ao Executivo','Quais contratos de terceirização compõem o elemento de serviços de terceiros e qual o prazo de cada um? Meta proposta, não resultado: reduzir em 5% o custeio com repactuação e revisão de contratos em 12 meses.'),
     'Fonte: portal de Ibatiba, liquidações 2026 por grupo e elemento de despesa. Inclui pagamentos a pessoas jurídicas, entes públicos e benefícios.');
@@ -1137,12 +1146,12 @@ function pdet(k){
   if(k==='ctn'){
     var tc=P.cont.reduce(function(a,r){return a+r[3]},0);
     return ph('Serviços contínuos','Dez maiores contratos de serviços de execução continuada em vigor em 2026.',[[money(tc),'soma dos dez maiores'],[PC(tc/D.T.ctrVal*100,1),'do valor contratado em 2026']],
-     ['Transporte escolar soma '+money(P.cont[0][3]+P.cont[1][3])+' em dois contratos, '+PC((P.cont[0][3]+P.cont[1][3])/tc*100,1)+' dos dez maiores.','Contratos de serviços contínuos podem durar até 5 anos, com prorrogação até 10 (Lei 14.133/2021, arts. 106 e 107): acompanhe prazo, reajuste e pesquisa de preços na prorrogação.'],
+     ['O maior contrato é com '+esc(ac(P.cont[0][1]))+' ('+money(P.cont[0][3])+'): '+esc(ac(P.cont[0][0]))+'. Os dois maiores somam '+money(P.cont[0][3]+P.cont[1][3])+', '+PC((P.cont[0][3]+P.cont[1][3])/tc*100,1)+' dos dez maiores.','Contratos de serviços contínuos podem durar até 5 anos, com prorrogação até 10 (Lei 14.133/2021, arts. 106 e 107): acompanhe prazo, reajuste e pesquisa de preços na prorrogação.'],
      '<section style="grid-column:1/-1"><h4>Dez maiores contratos</h4><div class="vtw"><table class="vt"><thead><tr><th>Objeto</th><th>Contratada</th><th>Contrato</th><th class="r">Valor</th></tr></thead><tbody>'+P.cont.map(function(r){return '<tr><td data-l="Objeto">'+esc(r[0])+'</td><td data-l="Contratada">'+esc(r[1])+'</td><td data-l="Contrato">'+esc(r[2])+'</td><td class="r" data-l="Valor">'+BRL(r[3])+'</td></tr>'}).join('')+'</tbody></table></div></section>'+qb('Pergunte ao Executivo','Qual a data de término, o índice de reajuste e a última pesquisa de preços de cada contrato? Há fiscal designado? Meta proposta, não resultado: 100% dos contratos contínuos com fiscal e relatório de fiscalização publicados.'),
      'Fonte: contratos de 2026 do portal de Ibatiba, selecionados pelo objeto.');
   }
   if(k==='obr')return ph('Obras','Despesas liquidadas no elemento obras e instalações em 2026.',[[money(P.obras.tot),'liquidado em obras'],[PC(P.obras.tot/tot*100,1),'do liquidado total'],[P.obras.top.length+'','favorecidos']],
-    [esc(P.obras.top[0][0])+' concentra '+PC(P.obras.top[0][1]/P.obras.tot*100,1)+' do valor liquidado em obras ('+money(P.obras.top[0][1])+').',esc(P.obras.top[2][0])+' aparece entre os favorecidos de obras, com '+money(P.obras.top[2][1])+'; confirme o objeto contratado, pois o nome sugere outro ramo de serviço.',esc(P.obras.top[4][0])+' aparece com '+money(P.obras.top[4][1])+' (extensão de rede elétrica), que não é obra licitada pelo município.'],
+    [esc(P.obras.top[0][0])+' concentra '+PC(P.obras.top[0][1]/P.obras.tot*100,1)+' do valor liquidado em obras ('+money(P.obras.top[0][1])+').','Os três maiores favorecidos somam '+money(P.obras.top[0][1]+P.obras.top[1][1]+P.obras.top[2][1])+', '+PC((P.obras.top[0][1]+P.obras.top[1][1]+P.obras.top[2][1])/P.obras.tot*100,1)+' do liquidado em obras. Confirme o objeto contratado de favorecidos cujo nome não indica construção.'].concat((function(){var e=P.obras.top.filter(function(r){return /ESCELSA|ENERGIA|EL[ÉE]TRIC/i.test(r[0])})[0];return e?[esc(e[0])+' aparece com '+money(e[1])+' (rede elétrica), que em geral não é obra licitada pelo município.']:[]})()),
     tl('Favorecidos em obras',P.obras.top,P.obras.tot,money,'liquidações')+monthList('Obras por mês',P.obras.mes,P.obras.tot)+qb('Pergunte ao Executivo','Qual a medição, o saldo contratual e o prazo de cada obra? Há obra paralisada? Meta proposta, não resultado: publicar a medição mensal de 100% das obras em andamento. '+links([['https://ibatiba-es.portaltp.com.br/consultas/despesas/obras.aspx','Obras no portal'],['https://ibatiba-es.portaltp.com.br/consultas/compras/contratosObras.aspx','Contratos de obras']])),
     'Fonte: portal de Ibatiba, liquidações 2026 do elemento 4.4.90.51.');
   if(k==='ind'){
@@ -1207,7 +1216,7 @@ Promise.all([get('dados/ibatiba.json?v='+V),get('dados/mapa.json?v='+V),get('dad
   fetch('https://servicodados.ibge.gov.br/api/v3/malhas/estados/32?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=minima').then(function(x){return x.json()}).then(function(g){geo=g;renderMap()}).catch(function(){renderMap()});
 }).catch(function(e){$('#upd').textContent='Não foi possível carregar os dados agora. Tente novamente em instantes. Consulte as fontes oficiais abaixo.';console.error(e)});
 renderEditais();
-function initP(){if(!D||!P){return setTimeout(initP,150)}renderPessoal();$('#selPes').onchange=renderPessoal;$('#selVin').onchange=renderPessoal;renderElem();$('#elBtn').onclick=function(){ELALL=!ELALL;renderElem()};renderPainel()}
+function initP(){if(!D||!P){return setTimeout(initP,150)}PM=P.mesFolha||10;PU=P.mesUm||P.elem.totMes.length;var l=$('#pesLead');if(l)l.textContent='Folha bruta e quantidade de vínculos por tipo, de janeiro a '+mpf()+' de 2026'+(PM<PU?' (os meses seguintes ainda não têm folha no portal)':'')+'. Os valores são do portal e não coincidem com a despesa de pessoal da LRF, que o TCE-ES calcula com outros critérios. Nomes de servidores não são exibidos.';renderPessoal();$('#selPes').onchange=renderPessoal;$('#selVin').onchange=renderPessoal;renderElem();$('#elBtn').onclick=function(){ELALL=!ELALL;renderElem()};renderPainel()}
 get('dados/painel.json?v='+V).then(function(x){P=x;initP()}).catch(function(e){var n=$('#pesNota');if(n)n.textContent='Não foi possível carregar os dados de pessoal e despesas agora.';console.error(e)});
 get('dados/atas.json?v='+V).then(function(a){AT=a;var go=function(){if(!D){setTimeout(go,150);return}renderAtas();['atUg','atTipo'].forEach(function(i){$('#'+i).onchange=function(){ATSHOWN=ATLIM;drawAtas()}});$('#atTxt').oninput=function(){ATSHOWN=ATLIM;drawAtas()}};go()}).catch(function(e){var n=$('#atNota');if(n)n.textContent='Não foi possível carregar as atas agora. Consulte o portal da transparência.';console.error(e)});
 })();

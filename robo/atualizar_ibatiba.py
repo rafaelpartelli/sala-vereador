@@ -94,6 +94,12 @@ def main():
         A = fase2(HOST, json.load(open(arq_a, encoding="utf-8")), hoje)
         if A: grava(arq_a, A)
     except Exception as e: print("Fase 2: erro (%s); mantido." % e)
+    try:
+        from ibatiba_painel import painel
+        arq_p = os.path.join(RAIZ, "dados", "painel.json")
+        P = painel(HOST, D, json.load(open(arq_p, encoding="utf-8")), hoje)
+        if P: grava(arq_p, P)
+    except Exception as e: print("Fase 3: erro (%s); mantido." % e)
     return 0
 
 if __name__ == "__main__":
