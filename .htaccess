@@ -1,0 +1,5 @@
+# O endereço antigo /vereador/ leva ao novo /ibatiba/ (a mesma regra vale nas duas pastas;
+# ela só age quando o pedido começa por /vereador).
+RewriteEngine On
+RewriteCond %{REQUEST_URI} ^/vereador(/.*)?$ [NC]
+RewriteRule ^ /ibatiba/ [R=301,L]
