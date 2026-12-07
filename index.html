@@ -609,7 +609,8 @@ function renderKpis(){
 function renderUpd(){
   var g=new Date(D.gerado);
   var gs=isNaN(g)?'':g.toLocaleDateString('pt-BR')+' às '+g.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-  $('#upd').innerHTML='<b>Atualização:</b> indicadores do TCE-ES acumulados até outubro/2026; portal de Ibatiba lido em '+esc(gs)+' (novembro parcial). Os demais municípios são atualizados pelo robô diário. Valores sujeitos a revisão pela fonte oficial.';
+  var fp=D.finGerado?new Date(D.finGerado+'T12:00:00'):g,par=!isNaN(fp)&&parcialMes(fp.getMonth()+1);
+  $('#upd').innerHTML='<b>Atualização:</b> indicadores do TCE-ES acumulados até outubro/2026; portal de Ibatiba lido em '+esc(gs)+(par?' ('+MESL[fp.getMonth()+1].toLowerCase()+' parcial)':'')+'. Folha, obras, subvenções e contratos de destaque têm data de corte própria, informada em cada bloco. Os demais municípios são atualizados pelo robô diário. Valores sujeitos a revisão pela fonte oficial.';
   if(typeof selo==='function'&&location.search.indexOf('m=')<0)selo(D.gerado);
   $('#fontesNota').textContent='Diferenças entre o portal do município e o painel do TCE-ES são esperadas por critério contábil e data de corte. Em caso de divergência, vale a fonte oficial na data da consulta.';
 }
@@ -624,15 +625,17 @@ function bars(el,rows,total,fmt){
   $(el).innerHTML=rows.map(function(r){
     return '<div class="hb"><span>'+esc(ac(r[0]))+'</span><span class="t" aria-hidden="true"><i style="width:'+(r[1]/mx*100)+'%"></i></span><span class="n">'+fmt(r[1],total)+'</span></div>'}).join('');
 }
+function parcialMes(m){var g=new Date(D.finGerado?D.finGerado+'T12:00:00':D.gerado);return g.getMonth()+1===m&&g.getDate()<new Date(g.getFullYear(),m,0).getDate()}
 function renderMensal(){
   var idx=+$('#selSerie').value, nm={3:'Despesa liquidada',4:'Despesa paga',2:'Despesa empenhada'}[idx];
   $('#legS').textContent=nm;
   var rows=D.mensal, mx=0;rows.forEach(function(r){mx=Math.max(mx,r[1],r[idx])});
   $('#chMensal').innerHTML=rows.map(function(r){
     var d=r[idx]/r[1]*100;
-    return '<div class="hb hm"><span>'+MESL[r[0]]+(r[0]===11?'*':'')+'</span><span class="t2" aria-hidden="true"><span class="t"><i style="width:'+(r[1]/mx*100)+'%"></i></span><span class="t"><i class="d" style="width:'+(r[idx]/mx*100)+'%"></i></span></span><span class="n"><b style="color:#1351B4">'+MI(r[1])+'</b><br><b style="color:#C2410C">'+MI(r[idx])+'</b> ('+PC(d,0)+')</span></div>'}).join('');
+    return '<div class="hb hm"><span>'+MESL[r[0]]+(parcialMes(r[0])?'*':'')+'</span><span class="t2" aria-hidden="true"><span class="t"><i style="width:'+(r[1]/mx*100)+'%"></i></span><span class="t"><i class="d" style="width:'+(r[idx]/mx*100)+'%"></i></span></span><span class="n"><b style="color:#1351B4">'+MI(r[1])+'</b><br><b style="color:#C2410C">'+MI(r[idx])+'</b> ('+PC(d,0)+')</span></div>'}).join('');
   var rt=0,dt=0;rows.forEach(function(r){rt+=r[1];dt+=r[idx]});
-  $('#capMensal').textContent='Janeiro a novembro (parcial): receita de '+MI(rt)+' e '+nm.toLowerCase()+' de '+MI(dt)+' ('+PC(dt/rt*100,1)+' da receita). Entre parênteses, a despesa como percentual da receita do mês. *Novembro parcial.';
+  var ult=rows[rows.length-1][0],par=parcialMes(ult);
+  $('#capMensal').textContent='Janeiro a '+MESL[ult].toLowerCase()+(par?' (parcial)':'')+': receita de '+MI(rt)+' e '+nm.toLowerCase()+' de '+MI(dt)+' ('+PC(dt/rt*100,1)+' da receita). Entre parênteses, a despesa como percentual da receita do mês.'+(par?' *'+MESL[ult]+' parcial.':'');
 }
 function renderBlocos(){
   var x=D.tce.rxd;
@@ -798,10 +801,10 @@ function renderAtas(){
   var g=[
    {c:'warn',t:'Adesão: justificativa e preço de mercado',p:'A Lei 14.133/2021, art. 86, §2º, exige para o órgão não participante a justificativa da vantagem da adesão, a comprovação de que os preços estão compatíveis com o mercado e a aceitação prévia do gerenciador e do fornecedor.',q:'O processo de cada adesão traz a justificativa e a pesquisa de preços atualizada? Quem assinou?',a:'https://ibatiba-es.portaltp.com.br/consultas/documentos.aspx?id=77',l:'Ver íntegra das adesões'},
    {c:'warn',t:'Limites de quantidade',p:'Pelo art. 86, §4º e §5º, a adesão de cada órgão não pode superar 50% dos quantitativos registrados, e o total das adesões não pode passar do dobro do registrado por item. A adesão de R$ 850 mil para projetos do CIM Jequitinhonha consta como contrato rescindido no portal e não entra no total: confirme o motivo da rescisão e se o consórcio de origem atende a região de Ibatiba.',q:'Qual o quantitativo da ata de origem e quanto já foi aderido por outros órgãos?',a:'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm',l:'Ler a Lei 14.133/2021'},
-   {c:'bad',t:'Concentração em poucas atas',p:'Cinco empresas somam '+PC(T.top5/T.valor*100,1)+' do valor registrado em 2026 e duas atas passam de R$ 6 milhões cada. Valor registrado é teto, mas indica onde o município pode gastar mais.',q:'Quanto de cada ata maior já foi empenhado? O quantitativo registrado corresponde à demanda real?',a:'https://ibatiba-es.portaltp.com.br/consultas/compras/atas.aspx',l:'Ver atas no portal'},
+   {c:'bad',t:'Concentração em poucas atas',p:'Cinco empresas somam '+PC(T.top5/T.valor*100,1)+' do valor registrado em 2026 e '+(T.big6===undefined?'duas':T.big6)+' atas passam de R$ 6 milhões cada. Valor registrado é teto, mas indica onde o município pode gastar mais.',q:'Quanto de cada ata maior já foi empenhado? O quantitativo registrado corresponde à demanda real?',a:'https://ibatiba-es.portaltp.com.br/consultas/compras/atas.aspx',l:'Ver atas no portal'},
    {c:'ok',t:'Acompanhar a execução da ata',p:'Compare o valor registrado com o empenhado por favorecido e o saldo da ata. Atas rescindidas ou canceladas em 2026: '+(T.resc+T.canc)+', e terminadas: '+T.term+'.',q:'Há saldo vigente sem demanda? Existem itens com preço acima do mercado ou fornecedor com entrega atrasada?',a:'https://ibatiba-es.portaltp.com.br/consultas/despesas/empenhos.aspx',l:'Consultar empenhos'}];
   $('#atGuia').innerHTML=g.map(function(x){return '<article class="'+x.c+'"><h3>'+esc(x.t)+'</h3><p>'+x.p+'</p><p class="q"><b>Pergunte:</b> '+esc(x.q)+'</p><a href="'+x.a+'" target="_blank" rel="noopener">'+esc(x.l)+' ↗</a></article>'}).join('');
-  $('#atNota').innerHTML='Fonte: '+esc(AT.fonte)+', consulta em '+DT(AT.gerado)+'. As atas aparecem por situação do portal. Fornecedores individuais não são identificados nesta tela. A classificação "Consórcio", "Programa estadual (PERP)" e "FNDE" vem do texto do objeto no portal. Atas de PERP somam '+AT.T.perp[0]+' registros de '+AT.T.perp[2]+' fornecedores em '+AT.T.perp[3]+' processos, '+BRL(AT.T.perp[1])+' no total.';
+  $('#atNota').innerHTML='Fonte: '+esc(AT.fonte)+', consulta em '+DT(AT.gerado)+(AT.curadoEm?'. Adesões e contratos que citam ata: revisão manual de '+DT(AT.curadoEm)+'':'')+'. As atas aparecem por situação do portal. Fornecedores individuais não são identificados nesta tela. A classificação "Consórcio", "Programa estadual (PERP)" e "FNDE" vem do texto do objeto no portal. Atas de PERP somam '+AT.T.perp[0]+' registros de '+AT.T.perp[2]+' fornecedores em '+AT.T.perp[3]+' processos, '+BRL(AT.T.perp[1])+' no total.';
 }
 function drawAtas(){
   var r=atRows(),th='<tr><th>Processo</th><th>Data</th><th>Unid.</th><th>Objeto</th><th class="r">Atas</th><th>Maior fornecedor</th><th class="r">Valor registrado</th></tr>',tb='';
@@ -992,11 +995,11 @@ function kdet(k){
   }
   if(k==='liq'){
     var acu=0,rows='';
-    M.forEach(function(r){var sd=r[1]-r[4];acu+=sd;rows+='<tr><td data-l="Mês">'+MESL[r[0]]+(r[0]===11?' (parcial)':'')+'</td><td class="r" data-l="Receita">'+money(r[1])+'</td><td class="r" data-l="Despesa paga">'+money(r[4])+'</td><td class="r" data-l="Saldo do mês">'+money(sd)+'</td><td class="r" data-l="Saldo acumulado">'+money(acu)+'</td></tr>'});
+    M.forEach(function(r){var sd=r[1]-r[4];acu+=sd;rows+='<tr><td data-l="Mês">'+MESL[r[0]]+(parcialMes(r[0])?' (parcial)':'')+'</td><td class="r" data-l="Receita">'+money(r[1])+'</td><td class="r" data-l="Despesa paga">'+money(r[4])+'</td><td class="r" data-l="Saldo do mês">'+money(sd)+'</td><td class="r" data-l="Saldo acumulado">'+money(acu)+'</td></tr>'});
     var cob=rx.recArrec/rx.despLiq*100;
     return ph('Liquidez: a receita cobre a despesa?','Cobertura da despesa liquidada pela receita arrecadada e saldo mês a mês. Indicador da plataforma, não substitui a disponibilidade de caixa do RGF.',
      [[PC(cob,1),'receita / despesa liquidada'],[money(rx.recArrec-rx.despLiq),'saldo de execução (TCE)'],[PC(tp/tl_*100,1),'do liquidado já pago (portal)'],[money(tl_-tp),'liquidado menos pago']],
-     ['A receita arrecadada cobre a despesa liquidada em '+PC(cob,1)+'. O saldo mensal depende de repasses: veja os meses em que a despesa paga superou a receita.','Em outubro a folha liquidada foi cerca do dobro dos meses anteriores e novembro ainda não tem folha liquidada. Se outubro antecipou novembro, o saldo de outubro está subestimado e o de novembro superestimado.','O pago inclui pagamentos de restos a pagar de anos anteriores, por isso não é comparável um a um com o liquidado do ano.'],
+     ['A receita arrecadada cobre a despesa liquidada em '+PC(cob,1)+'. O saldo mensal depende de repasses: veja os meses em que a despesa paga superou a receita.','Na folha lida em 23/11, outubro foi cerca do dobro dos meses anteriores e novembro ainda não tinha folha liquidada. Se outubro antecipou novembro, o saldo de outubro está subestimado e o de novembro superestimado.','O pago inclui pagamentos de restos a pagar de anos anteriores, por isso não é comparável um a um com o liquidado do ano.'],
      '<section style="grid-column:1/-1"><h4>Saldo mensal: receita menos despesa paga</h4><div class="vtw"><table class="vt" id="liqTab"><thead><tr><th>Mês</th><th class="r">Receita</th><th class="r">Despesa paga</th><th class="r">Saldo do mês</th><th class="r">Saldo acumulado</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'+qb('Pergunte ao Executivo','Qual a disponibilidade de caixa por fonte de recurso e o valor de restos a pagar inscritos? Há atraso com fornecedores ou com a folha? Meta proposta, não resultado: manter cobertura de receita sobre despesa liquidada acima de 105% até dezembro.'),
      'Fonte: Painel de Controle do TCE-ES (receita e despesa liquidada até outubro) e portal de Ibatiba (mensal, novembro parcial).');
   }

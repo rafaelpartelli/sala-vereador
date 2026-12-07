@@ -56,24 +56,44 @@ def transforma(lic, dis, ctr):
          "ctr": len(ctr), "ctrVal": round(sum(num(r.get("valor")) for r in ctr), 2)}
     return L, Dp, C[:50], T
 
-def main():
-    D = json.load(open(ARQ, encoding="utf-8"))
+def grava(caminho, obj):
+    json.dump(obj, open(caminho, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+def processos(D):
     lic = get(HOST, "licitacoes", ano=ANO, mes=0, extra="False", situacao="")
     dis = get(HOST, "dispensas_inexigibilidades", ano=ANO, mes=0)
     ctr = get(HOST, "contratos", ano=ANO, mes="")
     if lic is None or dis is None or ctr is None:
-        print("Portal não respondeu por completo; ibatiba.json mantido."); return 0
+        print("Processos: portal não respondeu por completo; mantido."); return D
     ant = D.get("T", {})
     for k, n in (("lic", len(lic)), ("disp", len(dis)), ("ctr", len(ctr))):
         if ant.get(k) and n < 0.9 * ant[k]:
-            print(f"Leitura suspeita ({k}: {n} contra {ant[k]}); ibatiba.json mantido."); return 0
+            print(f"Processos: leitura suspeita ({k}: {n} contra {ant[k]}); mantido."); return D
     L, Dp, C, T = transforma(lic, dis, ctr)
     if (D.get("lic"), D.get("disp"), D.get("ctr"), D.get("T")) == (L, Dp, C, T):
-        print("Sem mudanças nos processos."); return 0
-    D["lic"], D["disp"], D["ctr"], D["T"] = L, Dp, C, T
+        print("Processos: sem mudanças."); return D
+    D = dict(D); D["lic"], D["disp"], D["ctr"], D["T"] = L, Dp, C, T
     D["procGerado"] = datetime.date.today().isoformat()
-    json.dump(D, open(ARQ, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"Ibatiba atualizado: {T}")
+    print(f"Processos: atualizado {T}")
+    return D
+
+def main():
+    from ibatiba_financeiro import fase1, fase2
+    hoje = datetime.date.today()
+    arq_f = os.path.join(RAIZ, "dados", "funcao.json"); arq_a = os.path.join(RAIZ, "dados", "atas.json")
+    D = json.load(open(ARQ, encoding="utf-8"))
+    D0 = D
+    try: D = processos(D)
+    except Exception as e: print("Processos: erro (%s); mantido." % e)
+    try:
+        r = fase1(HOST, D, json.load(open(arq_f, encoding="utf-8")), hoje)
+        if r: D, FJ = r; grava(arq_f, FJ)
+    except Exception as e: print("Fase 1: erro (%s); mantido." % e)
+    if D != D0: grava(ARQ, D)
+    try:
+        A = fase2(HOST, json.load(open(arq_a, encoding="utf-8")), hoje)
+        if A: grava(arq_a, A)
+    except Exception as e: print("Fase 2: erro (%s); mantido." % e)
     return 0
 
 if __name__ == "__main__":
