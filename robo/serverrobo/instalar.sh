@@ -24,8 +24,8 @@ git config core.sshCommand "ssh -i $CHAVE -o IdentitiesOnly=yes"
 git config user.name "robo-serverrobo"
 git config user.email "robo-serverrobo@users.noreply.github.com"
 chmod +x robo/serverrobo/rodar.sh
-LINHA="0 20 * * * cd $DIR && ./robo/serverrobo/rodar.sh >> $DIR/robo.log 2>&1"
+LINHA="0 20 * * 1-5 cd $DIR && ./robo/serverrobo/rodar.sh >> $DIR/robo.log 2>&1"
 ( crontab -l 2>/dev/null | grep -v "robo/serverrobo/rodar.sh" | grep -v '^CRON_TZ='; echo "CRON_TZ=America/Sao_Paulo"; echo "$LINHA" ) | crontab -
 echo
-echo "Pronto. Agendado todos os dias às 20h (Brasília). Para testar agora com 3 municípios:"
+echo "Pronto. Agendado de segunda a sexta, às 20h (Brasília). Para testar agora com 3 municípios:"
 echo "  cd $DIR && ./robo/serverrobo/rodar.sh colatina,linhares,iuna"

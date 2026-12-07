@@ -2,8 +2,8 @@ name: Coletar dados dos municípios (Sala do Vereador)
 
 on:
   schedule:
-    # 21:00 em Brasília = 00:00 UTC (o cron do GitHub é sempre em UTC)
-    - cron: "0 0 * * *"
+    # 21:00 em Brasília, de segunda a sexta = 00:00 UTC de terça a sábado (o cron do GitHub é sempre em UTC)
+    - cron: "0 0 * * 2-6"
   workflow_dispatch:
     inputs:
       municipios:
