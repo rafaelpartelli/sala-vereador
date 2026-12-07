@@ -1,7 +1,7 @@
 """Fase 3: dados/painel.json (elementos, folha, subvenções, obras, investimento, custeio, transferências,
 serviços contínuos) lido da API aberta do portal, com os nomes como o portal os traz.
 Se algo falhar ou não fechar as contas, nada é gravado (a função devolve None)."""
-import re
+import re, html
 from coletar_municipios import get, num, limpo, sem_codigo, ANO
 from ibatiba_financeiro import chave, eh_pf, corta, semac, baixa
 
@@ -14,7 +14,7 @@ SIGLAS = {"PEB", "AI", "AF", "ASG", "ASGE", "TNSS", "AGSAE", "ASAE", "PACS", "CI
 PEQ = {"de", "da", "do", "das", "dos", "e", "em", "para", "com", "no", "na", "nos", "nas", "a", "o", "ao", "à", "por"}
 
 def _palavras(s, titulo):
-    s = limpo(s)
+    s = limpo(html.unescape(s or ""))
     if not s or s != s.upper(): return s  # já tem caixa mista: mantém como veio
     out = []
     for i, w in enumerate(s.split(" ")):
@@ -38,7 +38,7 @@ def top_nome(rows, n=10, ignora_pf=True):
     acc = {}
     for r in rows:
         if ignora_pf and eh_pf(r): continue
-        k = titulo(r.get("nome_favorecido")) or "Sem nome"
+        k = titulo(html.unescape(limpo(r.get("nome_favorecido")))) or "Sem nome"; k = re.sub(r"\s*&\s*", " & ", k)
         a = acc.setdefault(chave(k), [k, 0.0, 0]); a[1] += val(r); a[2] += 1
     return [[a[0], ri(a[1]), a[2]] for a in sorted(acc.values(), key=lambda a: -a[1])[:n]]
 
@@ -105,7 +105,7 @@ def painel(host, D, P_old, hoje):
         v = num(r.get("valor_realizado")) or num(r.get("valor")); o = semac(limpo(r.get("conta_origem")))
         if re.match(r"Transferencias", o, re.I):
             if re.match(r"Transferencias de Capital", o, re.I): cap += v
-            k = limpo(r.get("alinea")) or "Sem informação"; tr[k] = tr.get(k, 0) + v
+            k = corta(limpo(r.get("alinea")), 80) or "Sem informação"; tr[k] = tr.get(k, 0) + v
     transf = {"cap": ri(cap), "top": [[k, ri(v)] for k, v in sorted(tr.items(), key=lambda kv: -kv[1])[:10]]}
     # folha mês a mês
     pm = {}; ult = 0; cargos_u = sec_u = None
