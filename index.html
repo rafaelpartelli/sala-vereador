@@ -704,7 +704,7 @@ function drawRank(){
 /* ---------- Processos ---------- */
 var TAB='lic', LIMIT=40, SHOWN=LIMIT;
 var SIT_L={C:['Concluída','ok'],A:['Em andamento ou sem resultado','wn']};
-function litSit(r){if(r[7]==='A'&&r[5]&&D&&D.gerado){var d=(new Date(D.gerado)-new Date(r[5]))/864e5;if(d>30)return ['Sem resultado há '+Math.floor(d)+' dias','bd']}return SIT_L[r[7]]||['','']}
+function litSit(r){if(r[7]==='A'&&r[5]&&D&&(D.procGerado||D.gerado)){var d=(new Date(D.procGerado||D.gerado)-new Date(r[5]))/864e5;if(d>30)return ['Sem resultado há '+Math.floor(d)+' dias','bd']}return SIT_L[r[7]]||['','']}
 var SIT_C={V:['Vigente','ok'],T:['Terminado','nt'],R:['Rescindido','bd']};
 function today(){return new Date().toISOString().slice(0,10)}
 function rowsFor(){
@@ -735,11 +735,11 @@ function renderProc(){
   if(TAB==='lic'){
     thead='<tr><th>Mês</th><th>Processo</th><th>Unid.</th><th>Objeto</th><th>Abertura</th><th>Homologação</th><th>Situação</th><th class="r">Valor</th></tr>';
     rows.slice(0,SHOWN).forEach(function(r){var s=litSit(r);
-      body+='<tr><td data-l="Mês">'+MES[r[0]]+'</td><td data-l="Processo"><b>'+esc(r[3])+'</b><br>'+esc(r[2])+'</td><td data-l="Unidade">'+esc(r[1])+'</td><td data-l="Objeto" title="'+esc(r[4])+'">'+esc(r[4])+'</td><td data-l="Abertura">'+DT(r[5])+'</td><td data-l="Homologação">'+(r[6]?DT(r[6]):'sem registro')+'</td><td data-l="Situação"><span class="sit '+s[1]+'">'+esc(s[0])+'</span></td><td class="r" data-l="Valor">'+(r[8]?BRL(r[8]):'sem valor')+'</td></tr>'});
+      body+='<tr><td data-l="Mês">'+MES[r[0]]+'</td><td data-l="Processo"><b>'+esc(r[3])+'</b><br>'+esc(r[2])+(r[9]?'<br><small>processo adm. '+esc(r[9])+'</small>':'')+'</td><td data-l="Unidade">'+esc(r[1])+'</td><td data-l="Objeto" title="'+esc(r[4])+'">'+esc(r[4])+'</td><td data-l="Abertura">'+DT(r[5])+'</td><td data-l="Homologação">'+(r[6]?DT(r[6]):'sem registro')+'</td><td data-l="Situação"><span class="sit '+s[1]+'">'+esc(s[0])+'</span></td><td class="r" data-l="Valor">'+(r[8]?BRL(r[8]):'sem valor')+'</td></tr>'});
   }else if(TAB==='disp'){
     thead='<tr><th>Mês</th><th>Nº</th><th>Unid.</th><th>Objeto</th><th>Base legal</th><th>Abertura</th><th class="r">Valor</th></tr>';
     rows.slice(0,SHOWN).forEach(function(r){
-      body+='<tr><td data-l="Mês">'+MES[r[0]]+'</td><td data-l="Nº"><b>'+esc(r[2])+'</b></td><td data-l="Unidade">'+esc(r[1])+'</td><td data-l="Objeto" title="'+esc(r[3])+'">'+esc(r[3])+'</td><td data-l="Base legal">'+esc(r[4])+'</td><td data-l="Abertura">'+DT(r[5])+'</td><td class="r" data-l="Valor">'+BRL(r[7])+'</td></tr>'});
+      body+='<tr><td data-l="Mês">'+MES[r[0]]+'</td><td data-l="Nº"><b>'+esc(r[2])+'</b></td><td data-l="Unidade">'+esc(r[1])+'</td><td data-l="Objeto" title="'+esc(r[3])+'">'+esc(r[3])+'</td><td data-l="Base legal">'+esc(r[4])+(/Inciso II\b/.test(r[4])&&r[7]>65492.11?'<br><small><span class="sit bd">Acima do limite do inciso II (R$ 65.492,11)</span></small>':'')+'</td><td data-l="Abertura">'+DT(r[5])+'</td><td class="r" data-l="Valor">'+BRL(r[7])+'</td></tr>'});
   }else{
     thead='<tr><th>Contrato</th><th>Assinatura</th><th>Favorecido</th><th>Objeto</th><th>Unid.</th><th>Situação</th><th class="r">Valor</th></tr>';
     rows.slice(0,SHOWN).forEach(function(r){var s=SIT_C[r[5]]||['',''];
@@ -750,10 +750,11 @@ function renderProc(){
   var more=rows.length>SHOWN?'Mostrando '+SHOWN+' de '+rows.length+'. <button type="button" id="btnMore">Mostrar mais</button>':(rows.length?'Mostrando todos os '+rows.length+' registros.':'');
   $('#more').innerHTML=more;
   var bm=$('#btnMore');if(bm)bm.onclick=function(){SHOWN+=LIMIT;renderProc()};
-  $('#procNota').textContent={
+  var pg=D.procGerado?' Processos, dispensas e contratos lidos no portal em '+DT(D.procGerado)+'; os demais blocos seguem a data de geração do painel.':'';
+  $('#procNota').textContent=({
    lic:'Valor homologado segundo o portal. Situação conforme o campo do portal: concluída ou em andamento. Objetos aparecem resumidos e com a grafia da fonte. Licitações de 2025 com resultado em 2026 aparecem na competência em que foram registradas.',
-   disp:'Dispensas de licitação com base na Lei 14.133/2021, art. 75. Valores e objetos conforme o portal.',
-   ctr:'Os 50 maiores contratos de 2026 por valor, entre os '+D.T.ctr+' registrados (soma de '+MI(D.T.ctrVal)+'). Pessoas físicas são mascaradas. Situação inicial conforme o portal; confirme no processo.'}[TAB];
+   disp:'Dispensas de licitação com base na Lei 14.133/2021, art. 75. Valores e objetos conforme o portal. Alerta aparece quando o valor ultrapassa o limite do inciso II em 2026 (Decreto 12.807/2025); confira o enquadramento no processo, pois contratos com consórcio público podem ter regra própria.',
+   ctr:'Os 50 maiores contratos de 2026 por valor, entre os '+D.T.ctr+' registrados (soma de '+MI(D.T.ctrVal)+'). Pessoas físicas são mascaradas. Situação inicial conforme o portal; confirme no processo.'}[TAB])+pg;
 }
 function setTab(t){
   TAB=t;SHOWN=LIMIT;
