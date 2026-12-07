@@ -33,6 +33,12 @@ jobs:
           TZ: America/Sao_Paulo
           MUN: ${{ github.event.inputs.municipios }}
         run: python3 robo/coletar_municipios.py "$MUN"
+      - name: Atualizar os processos de Ibatiba (painel curado)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          TZ: America/Sao_Paulo
+        run: python3 robo/atualizar_ibatiba.py
       - name: Publicar os dados no repositório
         if: ${{ !cancelled() }}
         run: |
