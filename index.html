@@ -776,7 +776,7 @@ function atRows(){
     if(q&&(g.join(' ')).toLowerCase().indexOf(q)<0)return false; return true});
 }
 function atOc(s){if(!s)return '';var m={R:'rescindida',T:'terminada',X:'cancelada'},o=[];s.replace(/([RTX])(\d+)/g,function(_,a,n){o.push(n+' '+m[a]+(+n>1?'s':''))});return o.join(', ')}
-function ctrStatus(num){var k='000'+num,st='';(D.ctr||[]).forEach(function(c){if(c[0]===k&&c[5]!=='V'&&c[5]!==undefined&&!st)st=c[5]});return st}
+function ctrStatus(num){var k='000'+num,st='';((D&&D.ctr)||[]).forEach(function(c){if(c[0]===k&&c[5]!=='V'&&c[5]!==undefined&&!st)st=c[5]});return st}
 function renderAtas(){
   var T=AT.T,sum='';
   sum+='<div><b>'+T.atas+'</b>atas assinadas em 2026</div><div><b>'+MI(T.valor)+'</b>valor registrado (teto estimado)</div><div><b>'+T.processos+'</b>processos</div><div><b>'+T.fornecedores+'</b>fornecedores</div><div><b>'+PC(T.top5/T.valor*100,1)+'</b>nas 5 maiores empresas</div><div><b>'+T.big+'</b>atas acima de R$ 500 mil</div>';
@@ -1209,7 +1209,7 @@ Promise.all([get('dados/ibatiba.json?v='+V),get('dados/mapa.json?v='+V),get('dad
 renderEditais();
 function initP(){if(!D||!P){return setTimeout(initP,150)}renderPessoal();$('#selPes').onchange=renderPessoal;$('#selVin').onchange=renderPessoal;renderElem();$('#elBtn').onclick=function(){ELALL=!ELALL;renderElem()};renderPainel()}
 get('dados/painel.json?v='+V).then(function(x){P=x;initP()}).catch(function(e){var n=$('#pesNota');if(n)n.textContent='Não foi possível carregar os dados de pessoal e despesas agora.';console.error(e)});
-get('dados/atas.json?v='+V).then(function(a){AT=a;renderAtas();['atUg','atTipo'].forEach(function(i){$('#'+i).onchange=function(){ATSHOWN=ATLIM;drawAtas()}});$('#atTxt').oninput=function(){ATSHOWN=ATLIM;drawAtas()}}).catch(function(e){var n=$('#atNota');if(n)n.textContent='Não foi possível carregar as atas agora. Consulte o portal da transparência.';console.error(e)});
+get('dados/atas.json?v='+V).then(function(a){AT=a;var go=function(){if(!D){setTimeout(go,150);return}renderAtas();['atUg','atTipo'].forEach(function(i){$('#'+i).onchange=function(){ATSHOWN=ATLIM;drawAtas()}});$('#atTxt').oninput=function(){ATSHOWN=ATLIM;drawAtas()}};go()}).catch(function(e){var n=$('#atNota');if(n)n.textContent='Não foi possível carregar as atas agora. Consulte o portal da transparência.';console.error(e)});
 })();
 </script>
 <script>
