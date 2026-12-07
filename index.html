@@ -448,7 +448,7 @@ button.vk:hover{box-shadow:0 6px 18px rgba(12,50,111,.14)}
       <div class="fp-k" id="modSum"></div>
       <div id="chMod"></div>
       <div class="fp-g" id="modTop" style="grid-template-columns:1fr"></div>
-      <p class="vnote">Fonte: portal de Ibatiba. Valor homologado quando existe; processos sem homologação aparecem com valor zero. Dispensas usam o valor da dispensa.</p>
+      <p class="vnote">Fonte: portal de Ibatiba. Valor homologado quando existe; processos sem homologação aparecem com valor zero. Dispensas usam o valor da dispensa. O total inclui processos de 2025 com resultado em 2026, chamadas públicas e credenciamentos (valor estimado, não gasto). No portal, número da licitação e número do processo são campos diferentes e a ata usa o do processo: para cruzar ata e licitação, compare objeto e valor.</p>
     </div>
   </div>
 </section>
@@ -704,6 +704,7 @@ function drawRank(){
 /* ---------- Processos ---------- */
 var TAB='lic', LIMIT=40, SHOWN=LIMIT;
 var SIT_L={C:['Concluída','ok'],A:['Em andamento ou sem resultado','wn']};
+function litSit(r){if(r[7]==='A'&&r[5]&&D&&D.gerado){var d=(new Date(D.gerado)-new Date(r[5]))/864e5;if(d>30)return ['Sem resultado há '+Math.floor(d)+' dias','bd']}return SIT_L[r[7]]||['','']}
 var SIT_C={V:['Vigente','ok'],T:['Terminado','nt'],R:['Rescindido','bd']};
 function today(){return new Date().toISOString().slice(0,10)}
 function rowsFor(){
@@ -728,12 +729,12 @@ function renderProc(){
   rows.forEach(function(r){tot+=+r[vi]||0});
   var nome={lic:'licitações',disp:'dispensas',ctr:'contratos'}[TAB];
   var sum='<div><b>'+rows.length+'</b>'+nome+'</div><div><b>'+MI(tot)+'</b>valor '+(TAB==='lic'?'homologado':'total')+'</div>';
-  if(TAB==='lic'){var ab=rows.filter(function(r){return r[7]==='A'}).length;sum+='<div><b>'+ab+'</b>em andamento ou sem resultado</div>'}
+  if(TAB==='lic'){var ab=rows.filter(function(r){return r[7]==='A'}).length;var v30=rows.filter(function(r){return litSit(r)[1]==='bd'}).length,a25=rows.filter(function(r){return /\/2025$/.test(r[3])}),v25=0;a25.forEach(function(r){v25+=+r[8]||0});sum+='<div><b>'+ab+'</b>em andamento ou sem resultado</div><div><b>'+v30+'</b>sem resultado há mais de 30 dias</div><div><b>'+a25.length+'</b>processos de 2025 ('+MI(v25)+')</div>'}
   if(TAB==='ctr'){var rs=rows.filter(function(r){return r[5]==='R'}).length;sum+='<div><b>'+rs+'</b>rescindidos</div>'}
   $('#sum').innerHTML=sum;
   if(TAB==='lic'){
     thead='<tr><th>Mês</th><th>Processo</th><th>Unid.</th><th>Objeto</th><th>Abertura</th><th>Homologação</th><th>Situação</th><th class="r">Valor</th></tr>';
-    rows.slice(0,SHOWN).forEach(function(r){var s=SIT_L[r[7]]||['',''];
+    rows.slice(0,SHOWN).forEach(function(r){var s=litSit(r);
       body+='<tr><td data-l="Mês">'+MES[r[0]]+'</td><td data-l="Processo"><b>'+esc(r[3])+'</b><br>'+esc(r[2])+'</td><td data-l="Unidade">'+esc(r[1])+'</td><td data-l="Objeto" title="'+esc(r[4])+'">'+esc(r[4])+'</td><td data-l="Abertura">'+DT(r[5])+'</td><td data-l="Homologação">'+(r[6]?DT(r[6]):'sem registro')+'</td><td data-l="Situação"><span class="sit '+s[1]+'">'+esc(s[0])+'</span></td><td class="r" data-l="Valor">'+(r[8]?BRL(r[8]):'sem valor')+'</td></tr>'});
   }else if(TAB==='disp'){
     thead='<tr><th>Mês</th><th>Nº</th><th>Unid.</th><th>Objeto</th><th>Base legal</th><th>Abertura</th><th class="r">Valor</th></tr>';
@@ -771,14 +772,16 @@ function atRows(){
     if(q&&(g.join(' ')).toLowerCase().indexOf(q)<0)return false; return true});
 }
 function atOc(s){if(!s)return '';var m={R:'rescindida',T:'terminada',X:'cancelada'},o=[];s.replace(/([RTX])(\d+)/g,function(_,a,n){o.push(n+' '+m[a]+(+n>1?'s':''))});return o.join(', ')}
+function ctrStatus(num){var k='000'+num,st='';(D.ctr||[]).forEach(function(c){if(c[0]===k&&c[5]!=='V'&&c[5]!==undefined&&!st)st=c[5]});return st}
 function renderAtas(){
   var T=AT.T,sum='';
   sum+='<div><b>'+T.atas+'</b>atas assinadas em 2026</div><div><b>'+MI(T.valor)+'</b>valor registrado (teto estimado)</div><div><b>'+T.processos+'</b>processos</div><div><b>'+T.fornecedores+'</b>fornecedores</div><div><b>'+PC(T.top5/T.valor*100,1)+'</b>nas 5 maiores empresas</div><div><b>'+T.big+'</b>atas acima de R$ 500 mil</div>';
   $('#atSum').innerHTML=sum;
   /* adesões */
   var th='<tr><th>Data</th><th>Contrato</th><th>Ata de origem</th><th>Fornecedor</th><th>Objeto</th><th class="r">Valor</th></tr>',tb='',tot=0;
-  AT.adesoes.forEach(function(a){tot+=a[4];tb+='<tr><td data-l="Data">'+DT(a[0])+'</td><td data-l="Contrato"><b>'+esc(a[1])+'</b></td><td data-l="Ata de origem">'+esc(a[2])+'</td><td data-l="Fornecedor">'+esc(a[3])+'</td><td data-l="Objeto">'+esc(a[5])+'</td><td class="r" data-l="Valor">'+BRL(a[4])+'</td></tr>'});
-  tb+='<tr><td colspan="5"><b>Total das '+AT.adesoes.length+' adesões</b></td><td class="r"><b>'+BRL(tot)+'</b></td></tr>';
+  var resc=0,nv=0;
+  AT.adesoes.forEach(function(a){var rs=ctrStatus(a[1])==='R';if(rs)resc+=a[4];else{tot+=a[4];nv++}tb+='<tr'+(rs?' style="opacity:.7"':'')+'><td data-l="Data">'+DT(a[0])+'</td><td data-l="Contrato"><b>'+esc(a[1])+'</b>'+(rs?'<br><span class="sit bd">Rescindido</span>':'')+'</td><td data-l="Ata de origem">'+esc(a[2])+'</td><td data-l="Fornecedor">'+esc(a[3])+'</td><td data-l="Objeto">'+esc(a[5])+'</td><td class="r" data-l="Valor">'+BRL(a[4])+'</td></tr>'});
+  tb+='<tr><td colspan="5"><b>Total das '+nv+' adesões vigentes</b>'+(resc?' (fora do total: '+BRL(resc)+' em contrato rescindido)':'')+'</td><td class="r"><b>'+BRL(tot)+'</b></td></tr>';
   $('#atAd thead').innerHTML=th;$('#atAd tbody').innerHTML=tb;
   $('#atAdNota').innerHTML='Contratos que o município publicou como adesão a ata de registro de preços em 2026. A ata de origem é de outro órgão (consórcio ou ente público), e o município não participou da licitação. Prévias de 2024 e 2025 estão na <a href="https://ibatiba-es.portaltp.com.br/consultas/documentos.aspx?id=77" target="_blank" rel="noopener">lista completa do portal</a>.';
   /* concentração */
@@ -793,7 +796,7 @@ function renderAtas(){
   /* guia */
   var g=[
    {c:'warn',t:'Adesão: justificativa e preço de mercado',p:'A Lei 14.133/2021, art. 86, §2º, exige para o órgão não participante a justificativa da vantagem da adesão, a comprovação de que os preços estão compatíveis com o mercado e a aceitação prévia do gerenciador e do fornecedor.',q:'O processo de cada adesão traz a justificativa e a pesquisa de preços atualizada? Quem assinou?',a:'https://ibatiba-es.portaltp.com.br/consultas/documentos.aspx?id=77',l:'Ver íntegra das adesões'},
-   {c:'warn',t:'Limites de quantidade',p:'Pelo art. 86, §4º e §5º, a adesão de cada órgão não pode superar 50% dos quantitativos registrados, e o total das adesões não pode passar do dobro do registrado por item. A adesão de R$ 850 mil para projetos do CIM Jequitinhonha é a maior de 2026.',q:'Qual o quantitativo da ata de origem e quanto já foi aderido por outros órgãos?',a:'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm',l:'Ler a Lei 14.133/2021'},
+   {c:'warn',t:'Limites de quantidade',p:'Pelo art. 86, §4º e §5º, a adesão de cada órgão não pode superar 50% dos quantitativos registrados, e o total das adesões não pode passar do dobro do registrado por item. A adesão de R$ 850 mil para projetos do CIM Jequitinhonha consta como contrato rescindido no portal e não entra no total: confirme o motivo da rescisão e se o consórcio de origem atende a região de Ibatiba.',q:'Qual o quantitativo da ata de origem e quanto já foi aderido por outros órgãos?',a:'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm',l:'Ler a Lei 14.133/2021'},
    {c:'bad',t:'Concentração em poucas atas',p:'Cinco empresas somam '+PC(T.top5/T.valor*100,1)+' do valor registrado em 2026 e duas atas passam de R$ 6 milhões cada. Valor registrado é teto, mas indica onde o município pode gastar mais.',q:'Quanto de cada ata maior já foi empenhado? O quantitativo registrado corresponde à demanda real?',a:'https://ibatiba-es.portaltp.com.br/consultas/compras/atas.aspx',l:'Ver atas no portal'},
    {c:'ok',t:'Acompanhar a execução da ata',p:'Compare o valor registrado com o empenhado por favorecido e o saldo da ata. Atas rescindidas ou canceladas em 2026: '+(T.resc+T.canc)+', e terminadas: '+T.term+'.',q:'Há saldo vigente sem demanda? Existem itens com preço acima do mercado ou fornecedor com entrega atrasada?',a:'https://ibatiba-es.portaltp.com.br/consultas/despesas/empenhos.aspx',l:'Consultar empenhos'}];
   $('#atGuia').innerHTML=g.map(function(x){return '<article class="'+x.c+'"><h3>'+esc(x.t)+'</h3><p>'+x.p+'</p><p class="q"><b>Pergunte:</b> '+esc(x.q)+'</p><a href="'+x.a+'" target="_blank" rel="noopener">'+esc(x.l)+' ↗</a></article>'}).join('');
@@ -1106,7 +1109,7 @@ function pdet(k){
     tl('Maiores pagamentos a entes e entidades de gestão',[[P.cus.fav[0][0],P.cus.fav[0][1],P.cus.fav[0][2]],[P.cus.fav[3][0],P.cus.fav[3][1],P.cus.fav[3][2]]],tot,money,'liquidações')+qb('Pergunte ao Executivo','Qual instrumento ampara os pagamentos à entidade de gestão (contrato de gestão, termo de colaboração ou contrato)? Houve chamamento ou seleção pública? Onde estão publicados o contrato, o plano de trabalho e os relatórios de execução? Meta proposta, não resultado: publicar contrato e relatórios trimestrais de 100% dos entes gestores.'),
     'Fonte: portal de Ibatiba (liquidações e contratos 2026). A classificação como entidade de gestão vem do nome do favorecido; confirme o enquadramento jurídico no processo.');
   if(k==='ata'){
-    var ad=(typeof AT!=='undefined'&&AT)?AT.adesoes:[], tt=sum(ad.map(function(a){return [a[4]]}),0);
+    var ad=(typeof AT!=='undefined'&&AT)?AT.adesoes.filter(function(a){return ctrStatus(a[1])!=='R'}):[], tt=sum(ad.map(function(a){return [a[4]]}),0);
     return ph('Adesão de ata (caronas)','Contratos que o município declarou como adesão a ata de registro de preços de outro órgão.',[[ad.length+'','adesões declaradas'],[ad.length?BRL(tt):'-','valor total'],[AT?AT.T.atas+'':'-','atas assinadas no ano']],
      ['Cada adesão exige justificativa da vantagem, preço compatível com o mercado e aceite do gerenciador e do fornecedor (Lei 14.133/2021, art. 86, §2º).'],
      (ad.length?tl('Adesões declaradas, por valor',ad.map(function(a){return [a[3]+' ('+a[5]+')',a[4]]}),tt):'<section style="grid-column:1/-1"><p class="vnote">Dados de atas carregando.</p></section>')+qb('Aprofundar','A seção Atas e adesões, mais abaixo, traz concentração por fornecedor, atas por processo e os pontos de fiscalização. <a href="#atas">Ir para Atas e adesões</a>.'),
