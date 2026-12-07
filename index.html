@@ -381,7 +381,7 @@ button.vk:hover{box-shadow:0 6px 18px rgba(12,50,111,.14)}
     <div class="vgrid" style="margin-top:18px">
       <div class="vcard">
         <h3>Previsto x realizado (TCE-ES)</h3>
-        <p class="cap">Acumulado até outubro/2026</p>
+        <p class="cap" id="capTce">Acumulado até outubro/2026</p>
         <div id="rxd"></div>
       </div>
       <div class="vcard">
@@ -610,7 +610,7 @@ function renderUpd(){
   var g=new Date(D.gerado);
   var gs=isNaN(g)?'':g.toLocaleDateString('pt-BR')+' às '+g.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   var um=D.mensal[D.mensal.length-1][0],par=parcialMes(um);
-  $('#upd').innerHTML='<b>Atualização:</b> indicadores do TCE-ES acumulados até outubro/2026; portal de Ibatiba lido em '+esc(gs)+'; série mensal até '+MESL[um].toLowerCase()+(par?' (parcial)':'')+'. Folha, obras, subvenções e contratos de destaque têm data de corte própria, informada em cada bloco. Os demais municípios são atualizados pelo robô diário. Valores sujeitos a revisão pela fonte oficial.';
+  $('#upd').innerHTML='<b>Atualização:</b> indicadores do TCE-ES acumulados até '+tmes()+'/2026; portal de Ibatiba lido em '+esc(gs)+'; série mensal até '+MESL[um].toLowerCase()+(par?' (parcial)':'')+'. Folha, obras, subvenções e contratos de destaque têm data de corte própria, informada em cada bloco. Os demais municípios são atualizados pelo robô diário. Valores sujeitos a revisão pela fonte oficial.';
   if(typeof selo==='function'&&location.search.indexOf('m=')<0)selo(D.gerado);
   $('#fontesNota').textContent='Diferenças entre o portal do município e o painel do TCE-ES são esperadas por critério contábil e data de corte. Em caso de divergência, vale a fonte oficial na data da consulta.';
 }
@@ -929,6 +929,7 @@ function drawPanel(scroll){
 /* ---------- Novas telas: cards com análise, pessoal, elementos, painel estratégico, modalidades ---------- */
 var P=null, KSEL='', PSEL='', PM=10, PU=11;
 function corta0(t,n){return t.length>n?t.slice(0,n-1)+'…':t}
+function tmes(){var m=D&&D.tce&&/até (\w+)\//.exec(D.tce.ref||'');return m?m[1]:'outubro'}
 function mpf(){return (MESL[PM]||'').toLowerCase()}
 var COR={E:'#1351B4',C:'#C2410C',M:'#168821',P:'#7A3E9D',G:'#0E7C86',O:'#6B7280'};
 var VL={E:'Estatutários e estáveis',C:'Contratados',M:'Comissionados',P:'Eleitos e agentes políticos',G:'Estagiários',O:'Cedidos, pensionistas e inativos'};
@@ -961,15 +962,15 @@ function kdet(k){
   var t=D.tce, rx=t.rxd, h='', M=D.mensal, tl_=sum(M,3), tp=sum(M,4), te=sum(M,2);
   if(k==='rec'){
     var orig=D.origem, to=sum(orig,1), dep=orig[0][1]/to*100, prop=0;orig.forEach(function(r){if(/^Impostos/i.test(r[0]))prop=r[1]});
-    return ph('Receita: de onde vem o dinheiro','Arrecadação acumulada até outubro (TCE-ES) e composição por origem (portal).',
+    return ph('Receita: de onde vem o dinheiro','Arrecadação acumulada até '+tmes()+' (TCE-ES) e composição por origem (portal).',
      [[money(rx.recArrec),'arrecadada'],[money(rx.recPrev),'previsão atualizada'],[PC(rx.recArrec/rx.recPrev*100,1),'da previsão realizada'],[PC(dep,1),'em transferências correntes'],[PC(prop/to*100,1),'em impostos e taxas próprios']],
      ['Cerca de '+PC(dep,0)+' da receita vem de transferências. A receita tributária própria soma '+money(prop)+' ('+PC(prop/to*100,1)+'), o que deixa o município sensível a mudanças em FPM, Fundeb e repasses do SUS.','A previsão atual é a mesma da fixação da despesa ('+money(rx.despPrev)+'). Frustração de arrecadação exige limitação de empenho (LRF, art. 9º).'],
      tl('Origem da receita',orig,to)+tl('Dez maiores transferências recebidas',P&&P.transf.top,to)+qb('Pergunte ao Executivo','Qual a meta de arrecadação própria (IPTU, ISS, ITBI e taxas) para 2027? O cadastro imobiliário está atualizado? Meta proposta, não resultado: elevar em 10% a receita tributária própria em um ano por atualização cadastral e cobrança da dívida ativa.'),
-     'Fonte: Painel de Controle do TCE-ES (acumulado até outubro/2026) e portal de Ibatiba. Transferências comparadas sobre a receita arrecadada total do portal ('+money(to)+').');
+     'Fonte: Painel de Controle do TCE-ES (acumulado até '+tmes()+'/2026) e portal de Ibatiba. Transferências comparadas sobre a receita arrecadada total do portal ('+money(to)+').');
   }
   if(k==='desp'){
     var fn=D.funcao.slice(0,10), tf=sum(D.funcao,1);
-    return ph('Despesa: onde o dinheiro é gasto','Despesa liquidada acumulada até outubro (TCE-ES) e execução registrada no portal.',
+    return ph('Despesa: onde o dinheiro é gasto','Despesa liquidada acumulada até '+tmes()+' (TCE-ES) e execução registrada no portal.',
      [[money(rx.despLiq),'liquidada'],[money(rx.despPrev),'dotação atualizada'],[PC(rx.despLiq/rx.despPrev*100,1),'da dotação executada'],[money(te),'empenhado no ano (portal)'],[money(tl_),'liquidado no ano (portal)']],
      ['Despesa corrente sobre receita corrente em '+PC(t.despReceita.apurado,0)+': faixa de alerta a partir de 85% e vedações em 95% (CF, art. 167-A).','O maior favorecido é uma entidade de gestão em saúde e educação, com '+money(D.topFav[0][1])+' liquidados ('+PC(D.topFav[0][1]/tl_*100,1)+' do total).'],
      tl('Dez maiores funções',fn,tf)+tl('Dez maiores favorecidos',D.topFav,tl_)+tl('Dez maiores elementos de despesa',P&&P.elem.rows.map(function(r){return [r[0],r[1]]}),tl_)+qb('Pergunte ao Executivo','Qual a projeção de fechamento do ano? Há despesas de 2026 que serão inscritas em restos a pagar? Meta proposta, não resultado: manter a despesa corrente abaixo de 90% da receita corrente até dezembro.'),
@@ -989,7 +990,7 @@ function kdet(k){
     if(s){at.push('Aplicação de '+PC(x.pct)+' contra mínimo de 15%: folga de '+nf(x.pct-15,2)+' p.p. Gasto per capita de '+BRL(x.percapita)+'.');
       if(f&&f.fav&&f.fav[0])at.push('O maior favorecido da função é '+esc(ac(f.fav[0][0]).toLowerCase())+', com '+money(f.fav[0][1])+' ('+PC(f.fav[0][1]/f.t*100,1)+' da despesa da função). Confirme o instrumento que ampara esses pagamentos.')}
     else{at.push('Aplicação de '+PC(x.pct)+' contra mínimo de 25%: margem de '+nf(x.pct-25,2)+' p.p.');
-      at.push('Fundeb em remuneração do magistério: '+PC(x.fundebMag)+' até outubro, abaixo da referência de 70% (Lei 14.113/2020). A apuração é anual, mas é preciso acompanhar até dezembro.')}
+      at.push('Fundeb em remuneração do magistério: '+PC(x.fundebMag)+' até '+tmes()+', abaixo da referência de 70% (Lei 14.113/2020). A apuração é anual, mas é preciso acompanhar até dezembro.')}
     return ph(s?'Saúde: aplicação e principais gastos':'Educação: aplicação e principais gastos','Percentual do TCE-ES e detalhamento da função no portal.',
      [[PC(x.pct),'aplicado (mínimo '+(s?'15%':'25%')+')'],[money(x.aplicado),'valor aplicado'],[f?money(f.t):'-','despesa total da função'],['#'+rkp(s?2:3)+' de 78','posição pelo percentual aplicado']],
      at,
@@ -1004,7 +1005,7 @@ function kdet(k){
      [[PC(cob,1),'receita / despesa liquidada'],[money(rx.recArrec-rx.despLiq),'saldo de execução (TCE)'],[PC(tp/tl_*100,1),'do liquidado já pago (portal)'],[money(tl_-tp),'liquidado menos pago']],
      ['A receita arrecadada cobre a despesa liquidada em '+PC(cob,1)+'. O saldo mensal depende de repasses: veja os meses em que a despesa paga superou a receita.',(function(){var v=P&&P.elem.rows[0]?P.elem.rows[0][2]:null;if(!v)return '';var pk=0;v.forEach(function(x,i){if(x>v[pk])pk=i});var o=0,c=0;v.forEach(function(x,i){if(i!==pk&&i>=2&&x>0){o+=x;c++}});return c&&v[pk]/(o/c)>=1.5?'No portal, o maior elemento de despesa ('+esc(sc(P.elem.rows[0][0]).toLowerCase())+') teve pico em '+MESL[pk+1].toLowerCase()+', cerca de '+nf(v[pk]/(o/c),1)+' vez a média dos outros meses. Se o pico antecipou a competência seguinte, o saldo do mês do pico está subestimado e o do mês seguinte superestimado.':''})(),'O pago inclui pagamentos de restos a pagar de anos anteriores, por isso não é comparável um a um com o liquidado do ano.'],
      '<section style="grid-column:1/-1"><h4>Saldo mensal: receita menos despesa paga</h4><div class="vtw"><table class="vt" id="liqTab"><thead><tr><th>Mês</th><th class="r">Receita</th><th class="r">Despesa paga</th><th class="r">Saldo do mês</th><th class="r">Saldo acumulado</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'+qb('Pergunte ao Executivo','Qual a disponibilidade de caixa por fonte de recurso e o valor de restos a pagar inscritos? Há atraso com fornecedores ou com a folha? Meta proposta, não resultado: manter cobertura de receita sobre despesa liquidada acima de 105% até dezembro.'),
-     'Fonte: Painel de Controle do TCE-ES (receita e despesa liquidada até outubro) e portal de Ibatiba (mensal; o último mês pode estar parcial).');
+     'Fonte: Painel de Controle do TCE-ES (receita e despesa liquidada até '+tmes()+') e portal de Ibatiba (mensal; o último mês pode estar parcial).');
   }
   return '';
 }
@@ -1012,9 +1013,9 @@ function renderCards(){
   var t=D.tce, rx=t.rxd, h=[];
   function k(c){return '<button type="button" class="vk '+c.cls+'" data-k="'+c.k+'" aria-expanded="false" aria-controls="kpanel"><span class="kt">'+esc(c.t)+'</span><span class="big">'+c.big+'</span><span class="st">'+esc(c.st)+'</span>'+c.g+'<span class="kp">'+c.p+'</span><span class="mais">Ver análise e dez maiores</span></button>'}
   var pr=rx.recArrec/rx.recPrev*100;
-  h.push(k({k:'rec',t:'Receita',cls:'ok',big:money(rx.recArrec),st:PC(pr,1)+' da previsão',g:gauge(pr,110,[{at:100,l:'previsão 100%'}]),p:'Arrecadação acumulada até outubro (TCE-ES) frente à previsão atualizada de '+money(rx.recPrev)+'.'}));
+  h.push(k({k:'rec',t:'Receita',cls:'ok',big:money(rx.recArrec),st:PC(pr,1)+' da previsão',g:gauge(pr,110,[{at:100,l:'previsão 100%'}]),p:'Arrecadação acumulada até '+tmes()+' (TCE-ES) frente à previsão atualizada de '+money(rx.recPrev)+'.'}));
   var pd=rx.despLiq/rx.despPrev*100;
-  h.push(k({k:'desp',t:'Despesa',cls:'ok',big:money(rx.despLiq),st:PC(pd,1)+' da dotação',g:gauge(pd,110,[{at:100,l:'dotação 100%'}]),p:'Despesa liquidada acumulada até outubro frente à dotação atualizada de '+money(rx.despPrev)+'.'}));
+  h.push(k({k:'desp',t:'Despesa',cls:'ok',big:money(rx.despLiq),st:PC(pd,1)+' da dotação',g:gauge(pd,110,[{at:100,l:'dotação 100%'}]),p:'Despesa liquidada acumulada até '+tmes()+' frente à dotação atualizada de '+money(rx.despPrev)+'.'}));
   var pe=t.pessoalExec;
   h.push(k({k:'pes',t:'Pessoal',cls:pe.pct>=pe.lim?'bad':(pe.pct>=pe.alerta?'warn':'ok'),big:PC(pe.pct),st:pe.pct>=pe.lim?'Acima do limite':(pe.pct>=pe.alerta?'Faixa de alerta':'Dentro do limite'),g:gauge(pe.pct,65,[{at:pe.alerta,l:'alerta 48,6%'},{at:pe.lim,l:'limite 54%'}]),p:'Pessoal do Executivo sobre a receita corrente líquida (LRF, art. 20). Consolidado: '+PC(t.pessoalCons.pct)+' (limite 60%).'}));
   var sd=t.saude.pct-t.saude.min;
@@ -1022,7 +1023,7 @@ function renderCards(){
   var ed=t.edu.pct-t.edu.min;
   h.push(k({k:'edu',t:'Educação',cls:ed<0?'bad':(ed<2?'warn':'ok'),big:PC(t.edu.pct),st:ed<0?'Abaixo do mínimo':(ed<2?'Margem estreita':'Acima do mínimo'),g:gauge(t.edu.pct,45,[{at:25,l:'mín. 25%'}]),p:'Mínimo de 25% (CF, art. 212). Fundeb na remuneração do magistério: '+PC(t.edu.fundebMag)+', referência de 70%.'}));
   var cb=rx.recArrec/rx.despLiq*100;
-  h.push(k({k:'liq',t:'Liquidez',cls:cb>=100?'ok':'bad',big:PC(cb,1),st:cb>=100?'Receita cobre a despesa':'Despesa maior que a receita',g:gauge(cb,130,[{at:100,l:'equilíbrio 100%'}]),p:'Receita arrecadada sobre despesa liquidada até outubro. Saldo de execução de '+money(rx.recArrec-rx.despLiq)+'.'}));
+  h.push(k({k:'liq',t:'Liquidez',cls:cb>=100?'ok':'bad',big:PC(cb,1),st:cb>=100?'Receita cobre a despesa':'Despesa maior que a receita',g:gauge(cb,130,[{at:100,l:'equilíbrio 100%'}]),p:'Receita arrecadada sobre despesa liquidada até '+tmes()+'. Saldo de execução de '+money(rx.recArrec-rx.despLiq)+'.'}));
   $('#kpis').innerHTML=h.join('');
   document.querySelectorAll('#kpis .vk').forEach(function(b){b.onclick=function(){
     var key=b.getAttribute('data-k'), pn=$('#kpanel');
@@ -1160,7 +1161,7 @@ function pdet(k){
     return ph('Indicadores','Quatro indicadores do TCE-ES e posição de Ibatiba entre os 78 municípios.',[[rowsI.filter(function(r){return r[3]!=='Dentro'}).length+' de 4','fora da faixa confortável']],
      ['Despesa corrente sobre receita corrente de '+PC(t.despReceita.apurado,0)+' está na faixa de alerta (a partir de 85%); em 95% valem as vedações do art. 167-A da Constituição.'],
      '<section style="grid-column:1/-1"><h4>Situação de Ibatiba</h4><div class="vtw"><table class="vt"><thead><tr><th>Indicador</th><th class="r">Ibatiba</th><th>Referência legal</th><th>Situação</th><th class="r">Posição (maior %)</th></tr></thead><tbody>'+rowsI.map(function(r){return '<tr><td data-l="Indicador">'+r[0]+'</td><td class="r" data-l="Ibatiba"><b>'+r[1]+'</b></td><td data-l="Referência">'+r[2]+'</td><td data-l="Situação"><span class="sit '+(r[3]==='Dentro'?'ok':(r[3]==='Abaixo'||r[3]==='Acima'?'bd':'wn'))+'">'+r[3]+'</span></td><td class="r" data-l="Posição">'+rkp(r[4])+'º de 78</td></tr>'}).join('')+'</tbody></table></div></section>'+top(5,'Dez municípios com maior despesa sobre receita corrente')+top(4,'Dez municípios com maior gasto de pessoal (% da RCL)')+top(2,'Dez municípios com maior aplicação em saúde')+top(3,'Dez municípios com maior aplicação em educação'),
-     'Fonte: Painel de Controle do TCE-ES, acumulado até outubro/2026. O mapa acima traz os 78 municípios.');
+     'Fonte: Painel de Controle do TCE-ES, acumulado até '+tmes()+'/2026. O mapa acima traz os 78 municípios.');
   }
   return '';
 }
@@ -1216,7 +1217,7 @@ Promise.all([get('dados/ibatiba.json?v='+V),get('dados/mapa.json?v='+V),get('dad
   fetch('https://servicodados.ibge.gov.br/api/v3/malhas/estados/32?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=minima').then(function(x){return x.json()}).then(function(g){geo=g;renderMap()}).catch(function(){renderMap()});
 }).catch(function(e){$('#upd').textContent='Não foi possível carregar os dados agora. Tente novamente em instantes. Consulte as fontes oficiais abaixo.';console.error(e)});
 renderEditais();
-function initP(){if(!D||!P){return setTimeout(initP,150)}PM=P.mesFolha||10;PU=P.mesUm||P.elem.totMes.length;var l=$('#pesLead');if(l)l.textContent='Folha bruta e quantidade de vínculos por tipo, de janeiro a '+mpf()+' de 2026'+(PM<PU?' (os meses seguintes ainda não têm folha no portal)':'')+'. Os valores são do portal e não coincidem com a despesa de pessoal da LRF, que o TCE-ES calcula com outros critérios. Nomes de servidores não são exibidos.';renderPessoal();$('#selPes').onchange=renderPessoal;$('#selVin').onchange=renderPessoal;renderElem();$('#elBtn').onclick=function(){ELALL=!ELALL;renderElem()};renderPainel()}
+function initP(){if(!D||!P){return setTimeout(initP,150)}PM=P.mesFolha||10;PU=P.mesUm||P.elem.totMes.length;var ct=$('#capTce');if(ct)ct.textContent='Acumulado até '+tmes()+'/2026';var l=$('#pesLead');if(l)l.textContent='Folha bruta e quantidade de vínculos por tipo, de janeiro a '+mpf()+' de 2026'+(PM<PU?' (os meses seguintes ainda não têm folha no portal)':'')+'. Os valores são do portal e não coincidem com a despesa de pessoal da LRF, que o TCE-ES calcula com outros critérios. Nomes de servidores não são exibidos.';renderPessoal();$('#selPes').onchange=renderPessoal;$('#selVin').onchange=renderPessoal;renderElem();$('#elBtn').onclick=function(){ELALL=!ELALL;renderElem()};renderPainel()}
 get('dados/painel.json?v='+V).then(function(x){P=x;initP()}).catch(function(e){var n=$('#pesNota');if(n)n.textContent='Não foi possível carregar os dados de pessoal e despesas agora.';console.error(e)});
 get('dados/atas.json?v='+V).then(function(a){AT=a;var go=function(){if(!D){setTimeout(go,150);return}renderAtas();['atUg','atTipo'].forEach(function(i){$('#'+i).onchange=function(){ATSHOWN=ATLIM;drawAtas()}});$('#atTxt').oninput=function(){ATSHOWN=ATLIM;drawAtas()}};go()}).catch(function(e){var n=$('#atNota');if(n)n.textContent='Não foi possível carregar as atas agora. Consulte o portal da transparência.';console.error(e)});
 })();

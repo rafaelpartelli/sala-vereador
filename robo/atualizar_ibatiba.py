@@ -100,6 +100,15 @@ def main():
         P = painel(HOST, D, json.load(open(arq_p, encoding="utf-8")), hoje)
         if P: grava(arq_p, P)
     except Exception as e: print("Fase 3: erro (%s); mantido." % e)
+    try:
+        from ibatiba_tce import tce
+        arq_m = os.path.join(RAIZ, "dados", "mapa.json")
+        r = tce(D, json.load(open(arq_m, encoding="utf-8")), hoje)
+        if r:
+            T, MP = r
+            if T != D.get("tce"): D = dict(D); D["tce"] = T; grava(ARQ, D)
+            grava(arq_m, MP)
+    except Exception as e: print("Fase 4: erro (%s); mantido." % e)
     return 0
 
 if __name__ == "__main__":
