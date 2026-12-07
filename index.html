@@ -196,6 +196,7 @@ button.vk .gauge{display:block}
 .vgeo svg{display:block;margin:0 auto;width:auto;max-width:100%;height:min(400px,56vw);min-height:260px}
 .vgeo svg .m{fill:#DCE6F5;stroke:#fff;stroke-width:.9;stroke-linejoin:round}
 .vgeo svg .on{fill:#FFCD07;stroke:#0C326F;stroke-width:1.8}
+.vgeo svg .ring{fill:rgba(255,205,7,.28);stroke:#E8A200;stroke-width:2.5}
 .vgeo svg .pin{fill:#0C326F;stroke:#fff;stroke-width:2}
 .vgeo svg .lbl{font:700 15px Arial,Helvetica,sans-serif;fill:#0C326F;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .vgeo svg .msg{font:14px Arial,Helvetica,sans-serif;fill:#4B5563}
@@ -1421,8 +1422,9 @@ function desenhar(){
   SHAPES.forEach(function(s){if(s.code===CUR){sel=s;return}g.appendChild(el('path',{'class':'m',d:s.d}))});
   if(sel){
     g.appendChild(el('path',{'class':'on',d:sel.d}));
-    g.appendChild(el('circle',{'class':'pin',cx:sel.cx.toFixed(1),cy:sel.cy.toFixed(1),r:'5'}));
-    var right=sel.cx<170,t=el('text',{'class':'lbl',x:(sel.cx+(right?10:-10)).toFixed(1),y:(sel.cy+5).toFixed(1),'text-anchor':right?'start':'end'});
+    g.appendChild(el('circle',{'class':'ring',cx:sel.cx.toFixed(1),cy:sel.cy.toFixed(1),r:'15'}));
+    g.appendChild(el('circle',{'class':'pin',cx:sel.cx.toFixed(1),cy:sel.cy.toFixed(1),r:'6'}));
+    var right=sel.cx<170,t=el('text',{'class':'lbl',x:(sel.cx+(right?20:-20)).toFixed(1),y:(sel.cy+5).toFixed(1),'text-anchor':right?'start':'end'});
     t.textContent=NOME;g.appendChild(t);
   }
   svg.setAttribute('aria-label','Mapa do Espírito Santo com a localização de '+NOME+', destacada em amarelo');
