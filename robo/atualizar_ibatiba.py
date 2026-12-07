@@ -90,10 +90,16 @@ def main():
         if r: D, FJ = r; grava(arq_f, FJ)
     except Exception as e: print("Fase 1: erro (%s); mantido." % e)
     if D != D0: grava(ARQ, D)
+    A_old = json.load(open(arq_a, encoding="utf-8")); A = None
     try:
-        A = fase2(HOST, json.load(open(arq_a, encoding="utf-8")), hoje)
+        A = fase2(HOST, A_old, hoje)
         if A: grava(arq_a, A)
     except Exception as e: print("Fase 2: erro (%s); mantido." % e)
+    try:
+        from ibatiba_adesoes import aplica
+        B = aplica(HOST, A or A_old, hoje)
+        if B: grava(arq_a, B)
+    except Exception as e: print("Fase 5: erro (%s); mantido." % e)
     try:
         from ibatiba_painel import painel
         arq_p = os.path.join(RAIZ, "dados", "painel.json")
