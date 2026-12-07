@@ -109,9 +109,12 @@ def main():
     try:
         from ibatiba_tce import tce
         arq_m = os.path.join(RAIZ, "dados", "mapa.json")
-        r = tce(D, json.load(open(arq_m, encoding="utf-8")), hoje)
+        arq_h = os.path.join(RAIZ, "dados", "tce_hist.json")
+        H0 = json.load(open(arq_h, encoding="utf-8")) if os.path.exists(arq_h) else {}
+        r = tce(D, json.load(open(arq_m, encoding="utf-8")), hoje, H0)
         if r:
-            T, MP = r
+            T, MP, H = r
+            grava(arq_h, H)
             if T != D.get("tce"): D = dict(D); D["tce"] = T; grava(ARQ, D)
             grava(arq_m, MP)
     except Exception as e: print("Fase 4: erro (%s); mantido." % e)

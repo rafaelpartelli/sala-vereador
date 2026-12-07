@@ -45,8 +45,8 @@ def indicadores(i):
 
 def r2(x): return None if x is None else round(float(x), 2)
 
-def tce(D_old, mapa_old, hoje):
-    """Devolve (tce_dict, mapa_dict) ou None."""
+def tce(D_old, mapa_old, hoje, hist_old=None):
+    """Devolve (tce_dict, mapa_dict, historico_dict) ou None."""
     E = esferas()
     if not E or IBGE not in E or len(E) != 78:
         print("Fase 4: lista de municípios do TCE incompleta (%s); mantido." % (len(E) if E else "sem resposta")); return None
@@ -95,5 +95,26 @@ def tce(D_old, mapa_old, hoje):
     if T["rxd"]["recArrec"] <= 0 or T["rxd"]["despLiq"] <= 0:
         print("Fase 4: receita ou despesa zeradas; mantido."); return None
     mapa = {"cols": mapa_old.get("cols", ["ibge", "municipio", "saude", "educacao", "pessoalExec", "despReceita"]), "rows": rows, "ref": ref}
+    hist = historico(T, mes, hoje, hist_old or {})
     print("Fase 4 ok: TCE-ES até %s/%d, 78 municípios, Ibatiba: saúde %.2f%%, educação %.2f%%, pessoal Executivo %.2f%%." % (MESES[mes], ANO, T["saude"]["pct"], T["edu"]["pct"], T["pessoalExec"]["pct"]))
-    return T, mapa
+    return T, mapa, hist
+
+
+def historico(T, mes, hoje, h_old):
+    """Guarda um ponto por mês de referência do TCE e avisa (linhas 'ALERTA TCE') só quando um limite passa a ser cruzado."""
+    ponto = {"ref": "%s/%d" % (MESES[mes], ANO), "mes": mes, "ano": ANO, "lido": hoje.isoformat(), "saude": T["saude"]["pct"], "edu": T["edu"]["pct"],
+             "pessoalExec": T["pessoalExec"]["pct"], "pessoalCons": T["pessoalCons"]["pct"], "despReceita": T["despReceita"]["apurado"],
+             "fundebMag": T["edu"]["fundebMag"]}
+    serie = [p for p in h_old.get("serie", []) if (p["ano"], p["mes"]) != (ANO, mes)] + [ponto]
+    serie.sort(key=lambda p: (p["ano"], p["mes"]))
+    est_old = h_old.get("alertas", {})
+    est = {"edu": T["edu"]["pct"] - T["edu"]["min"] < 1.0,
+           "desp": T["despReceita"]["apurado"] > T["despReceita"]["max"],
+           "pessoal": T["pessoalExec"]["pct"] >= T["pessoalExec"]["prud"]}
+    if est["edu"] and not est_old.get("edu"):
+        print("ALERTA TCE: educação aplicou %.2f%%, a %.2f p.p. do mínimo constitucional de %d%%." % (T["edu"]["pct"], T["edu"]["pct"] - T["edu"]["min"], T["edu"]["min"]))
+    if est["desp"] and not est_old.get("desp"):
+        print("ALERTA TCE: despesa corrente em %.2f%% da receita corrente, acima do máximo de %d%% (vedações do art. 167-A)." % (T["despReceita"]["apurado"], T["despReceita"]["max"]))
+    if est["pessoal"] and not est_old.get("pessoal"):
+        print("ALERTA TCE: pessoal do Executivo em %.2f%% da RCL, acima do limite prudencial de %.1f%% (limite legal %d%%)." % (T["pessoalExec"]["pct"], T["pessoalExec"]["prud"], T["pessoalExec"]["lim"]))
+    return {"serie": serie, "alertas": est}
