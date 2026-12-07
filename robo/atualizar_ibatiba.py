@@ -34,23 +34,23 @@ def transforma(lic, dis, ctr):
         L.append([mes(r), ug(r), limpo(r.get("modalidade")), limpo(r.get("licitacao")), corta(r.get("objeto"), 119),
                   dia(r.get("abertura")), dia(r.get("homologacao")),
                   "C" if limpo(r.get("situacao")).lower().startswith("conclu") else "A",
-                  num(r.get("valor_homologado")), limpo(r.get("processo")) or None])
+                  round(num(r.get("valor_homologado")), 2), limpo(r.get("processo")) or None])
     L.sort(key=lambda x: (x[5] or "", x[3]), reverse=True)
     Dp = []
     for r in dis:
         bl = re.sub(r"^.*?14\.133/2021,\s*", "", limpo(r.get("base_legal")))
         Dp.append([mes(r), ug(r), limpo(r.get("dispensa")), corta(r.get("objeto"), 99), bl,
-                   dia(r.get("abertura")), "C", num(r.get("valor_homologado", r.get("valor")))])
+                   dia(r.get("abertura")), "C", round(num(r.get("valor_homologado", r.get("valor"))), 2)])
     Dp.sort(key=lambda x: (x[5] or "", x[2]), reverse=True)
     C = []
     for r in sorted(ctr, key=lambda r: -num(r.get("valor"))):
         doc = r.get("documento_favorecido") or ""
-        nome = limpo(r.get("nome_favorecido"))[:70]
+        nome = corta(r.get("nome_favorecido"), 39)
         if re.fullmatch(r"\d{3}\.\d{3}\.\d{3}-\d{2}", doc):  # pessoa física sem máscara: não identificar
             nome = "Pessoa física (dado protegido)"
         C.append([limpo(r.get("contrato")), dia(r.get("assinatura")), nome, limpo(r.get("categoria")),
                   corta(r.get("objeto"), 94), SIT_CTR.get(limpo(r.get("situacao")).upper(), ""),
-                  num(r.get("valor")), ug(r)])
+                  round(num(r.get("valor")), 2), ug(r)])
     T = {"lic": len(lic), "licVal": round(sum(num(r.get("valor_homologado")) for r in lic), 2),
          "disp": len(dis), "dispVal": round(sum(num(r.get("valor_homologado", r.get("valor"))) for r in dis), 2),
          "ctr": len(ctr), "ctrVal": round(sum(num(r.get("valor")) for r in ctr), 2)}
