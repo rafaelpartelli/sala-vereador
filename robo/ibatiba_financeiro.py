@@ -153,6 +153,8 @@ def fase2(host, A_old, hoje):
         proc.setdefault(limpo(r.get("processo")), []).append(r)
     if T["vig"] + T["term"] + T["resc"] + T["canc"] != T["atas"] or "?" in {sit_ata(r.get("situacao")) for r in ata}:
         print("Fase 2: situação de ata desconhecida; mantido."); return None
+    pr = [r for r in ata if re.search(r"PERP", r.get("objeto") or "", re.I)]  # Programa Estadual de Registro de Preços
+    T["perp"] = [len(pr), round(sum(num(r.get("valor")) for r in pr)), len({limpo(r.get("nome_favorecido")) for r in pr}), len({limpo(r.get("processo")) for r in pr})]
     ordf = sorted(forn.values(), key=lambda x: -x[1])
     T.update({"valor": round(T["valor"]), "processos": len(proc), "fornecedores": len(forn),
               "top5": round(sum(x[1] for x in ordf[:5])), "top10": round(sum(x[1] for x in ordf[:10])),
