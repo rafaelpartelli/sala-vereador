@@ -7,7 +7,10 @@ cd "$(dirname "$0")/../.."
 export TZ=America/Sao_Paulo
 git pull --rebase --autostash origin main
 python3 robo/coletar_municipios.py "${1:-}"
-python3 robo/atualizar_ibatiba.py || echo "Ibatiba: atualização dos processos falhou, mantido o arquivo anterior."
+LOG="$(mktemp)"
+python3 robo/atualizar_ibatiba.py 2>&1 | grep -v Deprecation | tee "$LOG" || echo "Ibatiba: atualização dos processos falhou, mantido o arquivo anterior." | tee -a "$LOG"
+python3 robo/alerta_email.py "$LOG" || true
+rm -f "$LOG"
 git add dados
 if git diff --cached --quiet; then echo "Sem mudanças."; exit 0; fi
 git commit -q -m "dados: municípios $(date '+%d/%m/%Y %H:%M') (serverrobo)"
