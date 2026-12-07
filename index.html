@@ -190,7 +190,17 @@ button.vk .gauge{display:block}
 @media(min-width:900px){.vkpis{grid-template-columns:repeat(3,1fr)}}
 
 /* ===== Identidade do partelli.pro ===== */
-.vhp{position:relative}.vhp .vflagb{position:absolute;left:14px;top:14px;width:84px;height:auto;border-radius:6px;border:3px solid #fff;background:#fff;box-shadow:0 4px 14px rgba(12,50,111,.35)}
+.vhp{position:relative}
+.vgeo .vcard-geo{position:relative;background:#fff;border-radius:14px 14px 0 0;padding:16px 16px 12px;box-shadow:0 10px 30px rgba(6,30,70,.35)}
+.vgeo .vflagb{position:absolute;left:16px;top:16px;width:96px;max-height:none;height:auto;object-fit:contain;border-radius:6px;border:3px solid #fff;background:#fff;box-shadow:0 3px 12px rgba(12,50,111,.35)}
+.vgeo svg{display:block;margin:0 auto;width:auto;max-width:100%;height:min(400px,56vw);min-height:260px}
+.vgeo svg .m{fill:#DCE6F5;stroke:#fff;stroke-width:.9;stroke-linejoin:round}
+.vgeo svg .on{fill:#FFCD07;stroke:#0C326F;stroke-width:1.8}
+.vgeo svg .pin{fill:#0C326F;stroke:#fff;stroke-width:2}
+.vgeo svg .lbl{font:700 15px Arial,Helvetica,sans-serif;fill:#0C326F;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.vgeo svg .msg{font:14px Arial,Helvetica,sans-serif;fill:#4B5563}
+.vgeo figcaption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid #D5DDEA;color:#4B5563;font-size:13px}
+.vgeo figcaption b{color:#0C326F;font-size:15px}
 .hero .lead{color:#E6EEFB}
 .vsec{padding:56px 0}
 .vsec h2{font-size:clamp(24px,3vw,32px);line-height:1.2;color:#0C326F;margin:0 0 10px}
@@ -278,9 +288,12 @@ button.vk:hover{box-shadow:0 6px 18px rgba(12,50,111,.14)}
         <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/></svg>PNCP e Espírito Santo</li>
       </ul>
     </div>
-    <figure class="hero-photo vhp">
-      <img src="/img/rafael-partelli.jpg" width="720" height="900" alt="Rafael Partelli, administrador e gestor de saúde pública, de terno azul, sorrindo" fetchpriority="high">
-      <img class="vflagb" src="https://upload.wikimedia.org/wikipedia/commons/c/cd/Bandeira_de_Ibatiba.svg" alt="Bandeira do município de Ibatiba, Espírito Santo" width="84" height="59" loading="eager" referrerpolicy="no-referrer">
+    <figure class="hero-photo vhp vgeo">
+      <div class="vcard-geo">
+        <img class="vflagb" src="https://upload.wikimedia.org/wikipedia/commons/c/cd/Bandeira_de_Ibatiba.svg" alt="Bandeira do município de Ibatiba, Espírito Santo" width="96" height="67" loading="eager" fetchpriority="high" referrerpolicy="no-referrer">
+        <svg id="heroMap" viewBox="0 0 300 492" role="img" aria-label="Mapa do Espírito Santo com a localização de Ibatiba, destacada em amarelo"><g id="heroMapG"></g><text class="msg" x="150" y="246" text-anchor="middle">Carregando o mapa do ES...</text></svg>
+        <figcaption><b id="heroMun">Ibatiba</b><span id="heroSub">Espírito Santo · código IBGE 3202454</span></figcaption>
+      </div>
     </figure>
   </div>
 </section>
@@ -1336,6 +1349,7 @@ function ajustaTopo(code,nome){
   if(H1)H1.textContent=ib?'Ibatiba/ES: painel de fiscalização 2026':nome+'/ES: dados do município 2026';
   if(EY)EY.textContent=ib?'Sala do Vereador · Piloto Ibatiba/ES':'Espírito Santo';
   if(flag)flag.style.display=ib?'':'none';
+  if(window.heroMap)window.heroMap(code,nome);
   var bt=document.querySelectorAll('#topo .btns a');
   if(bt.length>=2){
     bt[0].textContent=ib?'Ver o mapa do ES':'Ver os dados do município';bt[0].setAttribute('href',ib?'#mapa':'#munView');
@@ -1374,6 +1388,52 @@ Promise.all([get('dados/mapa.json'),get('dados/mun/_indice.json').catch(function
   s.onchange=function(){selecionar(+s.value,true)};
   if(ini!==IB){setTimeout(function(){selecionar(ini,false)},600)}
 }).catch(function(){});
+})();
+</script>
+<script>
+/* Mapa do ES no topo: malha municipal do IBGE, com o município selecionado em destaque */
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg',GEOURL='https://servicodados.ibge.gov.br/api/v3/malhas/estados/32?formato=application/vnd.geo+json&intrarregiao=municipio&qualidade=minima';
+var GEO=null,SHAPES=null,CUR='3202454',NOME='Ibatiba',FALHOU=false;
+function polys(f){var g=f.geometry;return g.type==='Polygon'?[g.coordinates]:g.coordinates}
+function forPts(f,fn){polys(f).forEach(function(p){p.forEach(function(r){r.forEach(fn)})})}
+function montar(g){
+  var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  g.features.forEach(function(f){forPts(f,function(c){if(c[0]<minx)minx=c[0];if(c[0]>maxx)maxx=c[0];if(c[1]<miny)miny=c[1];if(c[1]>maxy)maxy=c[1]})});
+  var k=Math.cos((miny+maxy)/2*Math.PI/180),sc=300/((maxx-minx)*k),H=(maxy-miny)*sc;
+  var svg=document.getElementById('heroMap');if(svg)svg.setAttribute('viewBox','0 0 300 '+H.toFixed(0));
+  function P(c){return [(c[0]-minx)*k*sc,(maxy-c[1])*sc]}
+  SHAPES=g.features.map(function(f){
+    var d='',x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    polys(f).forEach(function(p){p.forEach(function(r){d+='M'+r.map(function(c){var q=P(c);if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];return q[0].toFixed(1)+' '+q[1].toFixed(1)}).join('L')+'Z'})});
+    return {code:String(f.properties.codarea),d:d,cx:(x0+x1)/2,cy:(y0+y1)/2};
+  });
+}
+function el(n,a){var e=document.createElementNS(NS,n);Object.keys(a).forEach(function(k){e.setAttribute(k,a[k])});return e}
+function desenhar(){
+  var g=document.getElementById('heroMapG'),svg=document.getElementById('heroMap');if(!g||!svg)return;
+  var msg=svg.querySelector('.msg');
+  if(!SHAPES){if(msg)msg.textContent=FALHOU?'Mapa indisponível no momento':'Carregando o mapa do ES...';return}
+  if(msg)msg.remove();
+  while(g.firstChild)g.removeChild(g.firstChild);
+  var sel=null;
+  SHAPES.forEach(function(s){if(s.code===CUR){sel=s;return}g.appendChild(el('path',{'class':'m',d:s.d}))});
+  if(sel){
+    g.appendChild(el('path',{'class':'on',d:sel.d}));
+    g.appendChild(el('circle',{'class':'pin',cx:sel.cx.toFixed(1),cy:sel.cy.toFixed(1),r:'5'}));
+    var right=sel.cx<170,t=el('text',{'class':'lbl',x:(sel.cx+(right?10:-10)).toFixed(1),y:(sel.cy+5).toFixed(1),'text-anchor':right?'start':'end'});
+    t.textContent=NOME;g.appendChild(t);
+  }
+  svg.setAttribute('aria-label','Mapa do Espírito Santo com a localização de '+NOME+', destacada em amarelo');
+}
+window.heroMap=function(code,nome){
+  CUR=String(code);NOME=nome||NOME;
+  var b=document.getElementById('heroMun'),s=document.getElementById('heroSub');
+  if(b)b.textContent=NOME;if(s)s.textContent='Espírito Santo · código IBGE '+CUR;
+  desenhar();
+};
+fetch(GEOURL).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(g){GEO=g;montar(g);desenhar()}).catch(function(e){FALHOU=true;desenhar();console.error(e)});
 })();
 </script>
 </body>
